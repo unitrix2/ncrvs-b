@@ -16,7 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=layout-cards" />
 </head>
 <body>
   <!-- Subtle Ambient Background -->
@@ -838,37 +838,28 @@
             <p>TVS LP46 Trio · 100 mm across the roll · 75 mm per feed</p>
           </div>
           <div class="cp-subtabs" role="tablist">
-            <button type="button" class="cp-tab active" data-stk-pane="thermal" onclick="switchStickerStudioMode('thermal')">Roll labels</button>
-            <button type="button" class="cp-tab" data-stk-pane="sheet" onclick="switchStickerStudioMode('sheet')">Vinyl sheets</button>
+            <button type="button" class="cp-tab active" data-stk-pane="thermal" onclick="switchStickerStudioMode('thermal')">Thermal roll</button>
+            <button type="button" class="cp-tab" data-stk-pane="sheet" onclick="switchStickerStudioMode('sheet')">Vinyl &amp; color sheets</button>
             <button type="button" class="cp-tab" data-stk-pane="posters" onclick="switchStickerStudioMode('posters')">Gate posters</button>
           </div>
         </div>
 
-        <!-- Common Color Mode & Category Swatches Bar -->
-        <div class="glass-panel stk-color-bar" style="margin-bottom:1rem;padding:0.75rem 1rem;">
-          <div class="flex-between" style="flex-wrap:wrap;gap:0.75rem;">
-            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <input id="stk-color-mode" type="hidden" value="BW" />
-              <div class="cp-subtabs" style="padding:3px;">
-                <button id="btn-stk-mode-color" type="button" class="cp-tab" onclick="setStickerColorMode('COLOR')">Colorful (Category)</button>
-                <button id="btn-stk-mode-bw" type="button" class="cp-tab active" onclick="setStickerColorMode('BW')">Black &amp; White (Thermal)</button>
-              </div>
-              <div id="stk-cat-swatches" class="stk-cat-swatches"></div>
-            </div>
-            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <button type="button" class="btn-ghost-sm" onclick="toggleCatColorEditor()">Edit Category Colors</button>
-              <button type="button" class="btn-secondary" onclick="saveStickerPolicy()">Save Sticker Policy</button>
-              <button type="button" class="btn-secondary emerald" onclick="printStickers()">Print Stickers</button>
-            </div>
-          </div>
-          <div id="stk-cat-editor" class="stk-cat-editor hidden"></div>
-        </div>
-
+        <section id="layout-picker" class="layout-picker" aria-label="Sticker layout">
+  <header><h3>Label layout</h3><output id="layout-dimensions">100 × 75 mm</output></header>
+  <div class="layout-options"><button type="button" data-layout="SINGLE" aria-pressed="false" onclick="choosePrintLayout(this.dataset.layout)">
+  <span class="layout-sketch" aria-hidden="true"><i>A</i></span>
+  <strong>Single label</strong><small>One vehicle · full sticker</small></button><button type="button" data-layout="CLUB_2UP" aria-pressed="false" onclick="choosePrintLayout(this.dataset.layout)">
+  <span class="layout-sketch" aria-hidden="true"><i>A</i><i>B</i></span>
+  <strong>Club two vehicles</strong><small>Two vehicles · half each</small></button><button type="button" data-layout="PAIR_SIDE" aria-pressed="true" onclick="choosePrintLayout(this.dataset.layout)">
+  <span class="layout-sketch" aria-hidden="true"><i>A</i><i>A</i></span>
+  <strong>Vehicle + rider</strong><small>Same QR · two copies</small></button></div>
+</section>
         <!-- PANE 1: THERMAL & DUAL-PAIR STICKER DESIGNER (CONTROLS LEFT + STICKY LIVE PREVIEW RIGHT) -->
         <div id="stk-pane-thermal" class="stk-pane">
           <div class="stk-workspace-split">
             <div class="stk-left-col">
               <div class="glass-panel" style="padding:1.1rem 1.2rem;margin-bottom:1rem;">
+            <details class="roll-details"><summary>Roll size, margins &amp; cut line</summary>
             <!-- Row 1: Dimensions, Preset, Slip Mode & QR Data Mode -->
             <div class="stk-dim-row" style="margin-bottom:0.65rem;">
               <div class="field" style="margin:0;">
@@ -949,10 +940,12 @@
                   </div>
                   <label class="exp-field-chk"><input id="stk-tear-line" type="checkbox" checked onchange="updateStickerPreview()" /><span>Show Dotted Tear / Cut Line</span></label>
                 </div>
-                <span class="muted-sm">Physical roll stays 100 &times; 75 mm with center cut line.</span>
+                <span class="muted-sm"></span>
               </div>
             </div>
 
+            </details>
+            <details class="roll-details"><summary>Sticker fields, QR data &amp; typography</summary>
             <!-- Row 2: Collapsible Printed Fields & QR Embedded Fields Accordions -->
             <div class="stk-acc-stack" style="margin-bottom:0.85rem;">
               <div class="stk-accordion-card">
@@ -1176,6 +1169,7 @@
                 </div>
               </div>
             </div>
+            </details>
           </div>
 
           <!-- Vehicle Selector Bar -->
@@ -1216,10 +1210,12 @@
           <div class="glass-panel stk-sticky-preview" style="padding:1.1rem 1.2rem;">
             <div class="flex-between" style="margin-bottom:0.75rem;">
               <div>
-                <h3 style="margin:0;">Live WYSIWYG Sticker Preview</h3>
+                <h3 style="margin:0;">Print preview</h3>
                 <span class="muted-sm" id="stk-preview-meta">Select vehicles to preview stickers</span>
               </div>
             </div>
+            <button type="button" class="btn-secondary emerald roll-print-action" onclick="printStickers()">Print roll labels</button>
+            <nav class="sheet-pager" aria-label="Label preview"><button type="button" class="btn-ghost-sm" id="roll-prev" onclick="moveRollPreview(-1)">Previous</button><output id="roll-page" aria-live="polite"></output><button type="button" class="btn-ghost-sm" id="roll-next" onclick="moveRollPreview(1)">Next</button></nav>
             <div id="sticker-preview-host" class="stk-preview-stage"></div>
           </div>
           </div><!-- /.stk-workspace-split -->
@@ -1229,6 +1225,14 @@
         <div id="stk-pane-sheet" class="stk-pane hidden">
           <div class="sticker-studio-grid">
             <div class="glass-panel" style="padding:1rem 1.1rem;">
+              <section class="vinyl-inks">
+                <h3>Category inks</h3>
+                <label for="ink-category">Staff category</label>
+                <select id="ink-category" onchange="renderCategorySwatches()"></select>
+                <input id="stk-color-mode" type="hidden" value="BW" />
+                <div id="stk-cat-editor"></div>
+                <small>Enter HEX, rgb(r,g,b) or cmyk(c,m,y,k). CMYK values convert to RGB for export.</small>
+              </section>
               <h3 style="margin-bottom:0.75rem;">Vinyl sheet setup</h3>
               <div class="grid-2" style="gap:0.55rem;margin-bottom:0.65rem;">
                 <div class="field" style="margin:0;">
@@ -2136,6 +2140,6 @@
   <!-- ==================== HIDDEN PRINT AREA FOR EXACT-MM STICKERS ==================== -->
   <div id="print-area" aria-hidden="true"></div>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=layout-cards"></script>
 </body>
 </html>

@@ -2522,7 +2522,7 @@ async function init() {
     studio.classList.add("studio-demo");
     $("auth-view").classList.add("hidden");
     studio.querySelector(".section-header p").textContent += " · Sample vehicles";
-    studio.querySelector('[onclick="saveStickerPolicy()"]').hidden = true;
+    studio.querySelectorAll('[onclick="saveStickerPolicy()"]').forEach(button => { button.hidden = true; });
     stickerVehiclesCache = Array.from({ length: 10 }, (_, i) => ({
       vehicle_no: "DEMO" + String(i + 1).padStart(4, "0"), full_name: "Sample rider " + (i + 1),
       vehicle_id: i + 1, user_id: i + 1, dept: "Kanpur Depot", vehicle_type: "2W",
@@ -4040,6 +4040,9 @@ let stickerPolicyLoaded = false;
 
 function switchStickerStudioMode(pane) {
   activeStickerPane = pane;
+  $("layout-picker").hidden = pane === "posters";
+  const rollPrint = document.querySelector('[onclick="printStickers()"]');
+  if (rollPrint) rollPrint.hidden = pane !== "thermal";
   localStorage.setItem("ncrvs_active_stk_tab", pane);
   document.querySelectorAll('.cp-tab[data-stk-pane]').forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.stkPane === pane);
@@ -4149,13 +4152,18 @@ function renderCategorySwatches() {
     }).join("");
   }
   if (editor) {
-    editor.innerHTML = `<div class="stk-cat-editor-grid">${list.map((c) => {
+    const selector = $("ink-category");
+    const previous = selector.value;
+    selector.replaceChildren(...list.map(name => new Option(name, name)));
+    if (list.includes(previous)) selector.value = previous;
+    syncCustomSelect(selector);
+    editor.innerHTML = `<div class="stk-cat-editor-grid">${[selector.value].map((c) => {
       const th = normalizeCatTheme(stickerCatColors[c] || stickerCatColors.Default);
       return `<div class="stk-cat-edit-row">
-        <strong style="font-size:0.78rem;">${esc(c)}</strong>
+        
         <div class="stk-cat-edit-cols">
           <label class="stk-col-inp">
-            <span>BG</span>
+            <span>Background</span>
             <input type="color" value="${esc(th.bg)}" onchange="updateCatColor('${esc(c)}', 'bg', this.value)" />
             <input type="text" value="${esc(th.bg)}" placeholder="#HEX / CMYK" title="Enter #HEX, rgb(r,g,b) or cmyk(c,m,y,k)" onchange="updateCatColorText('${esc(c)}', 'bg', this)" />
           </label>
@@ -4362,7 +4370,26 @@ function onStickerDimInput() {
   updateStickerPreview();
 }
 
+function choosePrintLayout(mode) {
+  rollPreviewIndex = 0;
+  $("stk-cols").value = mode;
+  syncCustomSelect($("stk-cols"));
+  onSlipModeChange();
+  if (activeStickerPane === "sheet") renderBigSheetPreview();
+}
+
+function syncPrintLayout() {
+  const dims = getStickerUnitDimsMm();
+  $("layout-dimensions").textContent = dims.isSplit
+    ? `${dims.w} × ${dims.h} mm · 2 × (${dims.halfW} × ${dims.halfH} mm)`
+    : `${dims.w} × ${dims.h} mm · full label`;
+  document.querySelectorAll("[data-layout]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.layout === dims.mode));
+  });
+}
+
 function onSlipModeChange(skipPreview = false) {
+  syncPrintLayout();
   const mode = $("stk-cols")?.value || "PAIR_SIDE";
   $("stk-pair-opts")?.classList.toggle("hidden", mode === "SINGLE");
   $("stk-rider-copy-wrap")?.classList.toggle("hidden", mode === "CLUB_2UP");
@@ -4832,8 +4859,14 @@ function buildStickerStandaloneSvg(item, qrOnly = false, secondItem = null) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${u.wMm}mm" height="${u.hMm}mm" viewBox="0 0 ${u.vbW} ${u.vbH}">${u.inner}</svg>`;
 }
 
+let rollPreviewIndex = 0;
+function moveRollPreview(direction) {
+  rollPreviewIndex += direction;
+  renderStickerPreviewImmediate();
+}
 let stickerPreviewTimer = null;
 function updateStickerPreview() {
+  syncPrintLayout();
   updateStickerFieldCountBadges();
   clearTimeout(stickerPreviewTimer);
   stickerPreviewTimer = setTimeout(renderStickerPreviewImmediate, 35);
@@ -4849,14 +4882,18 @@ function renderStickerPreviewImmediate() {
   const qrOnly = ($("dl-scope")?.value || "SLIP") === "QR_ONLY";
   const units = qrOnly ? items.map((it) => ({ primary: it, secondary: null, label: it.vehicle_no })) : buildStickerUnitsList(items);
 
-  if (meta) meta.textContent = `${units.length} physical label(s) (${items.length} vehicle) • ${dims.w} × ${dims.h} mm • ${slipMode}`;
+  rollPreviewIndex = Math.max(0, Math.min(rollPreviewIndex, units.length - 1));
+  $("roll-prev").disabled = rollPreviewIndex === 0;
+  $("roll-next").disabled = rollPreviewIndex + 1 >= units.length;
+  $("roll-page").textContent = units.length ? `Label ${rollPreviewIndex + 1} of ${units.length}` : "No labels";
+  if (meta) meta.textContent = `${items.length} vehicles selected · ${units.length} physical labels`;
   if ($("dl-zip-count")) $("dl-zip-count").textContent = units.length;
   if (!units.length) {
     host.innerHTML = `<div class="muted-sm" style="padding:2rem;text-align:center;">Select one or more vehicles on the left to preview printable QR stickers.</div>`;
     return;
   }
 
-  host.innerHTML = `<div class="sticker-sheet-grid">${units.map((u) => {
+  host.innerHTML = `<div class="sticker-sheet-grid">${units.slice(rollPreviewIndex, rollPreviewIndex + 1).map((u) => {
     const svg = buildStickerStandaloneSvg(u.primary, qrOnly, u.secondary);
     return `<div class="sticker-card-wrap">
       <div class="sticker-label" style="width:${qrOnly ? 50 : dims.w}mm;height:${qrOnly ? 50 : dims.h}mm;">${svg}</div>
