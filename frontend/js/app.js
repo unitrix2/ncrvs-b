@@ -3990,7 +3990,7 @@ function switchStickerStudioMode(pane) {
   ["thermal", "sheet", "posters"].forEach((p) => {
     $(`stk-pane-${p}`)?.classList.toggle("hidden", p !== pane);
   });
-  if (pane === "sheet") renderBigSheetPreview();
+  if (pane === "sheet" || pane === "thermal") setStickerColorMode(pane === "sheet" ? "COLOR" : "BW");
   else if (pane === "posters") renderGatePosterPreview();
   else updateStickerPreview();
 }
@@ -4456,13 +4456,13 @@ function buildQrSvgPath(text, ecLevel, x, y, size, color = "#000000") {
   }
   if (!qr) return "";
   const count = qr.getModuleCount();
-  const cell = size / count;
+  const cell = size / (count + 8);
   const parts = [];
   for (let r = 0; r < count; r++) {
     for (let c = 0; c < count; c++) {
       if (qr.isDark(r, c)) {
-        const px = (x + c * cell).toFixed(2);
-        const py = (y + r * cell).toFixed(2);
+        const px = (x + (c + 4) * cell).toFixed(2);
+        const py = (y + (r + 4) * cell).toFixed(2);
         const cw = (cell + 0.06).toFixed(2);
         parts.push(`M${px},${py}h${cw}v${cw}h-${cw}z`);
       }
@@ -4674,8 +4674,8 @@ function renderStickerHalfSvg(item, W, H, halfRole = "") {
     } else {
       const fSz = b.fSize * scale;
       const lh = b.lineH * scale;
-      const rawClr = isColor ? (b.cfg.color && b.cfg.color !== "#0f172a" ? b.cfg.color : catColor) : "#000000";
-      const clr = (isColor && getContrastRatio(rawClr, slipBg) < 3.0) ? "#0f172a" : rawClr;
+      const rawClr = isColor ? (b.cfg.color && b.cfg.color !== DEFAULT_ELEMENT_STYLES[b.id]?.color ? b.cfg.color : catColor) : "#000000";
+      const clr = rawClr;
       const strokeClr = isColor ? catColor : "#000000";
       const fw = b.cfg.bold ? "bold" : "normal";
       const fs = b.cfg.italic ? "italic" : "normal";
@@ -4840,7 +4840,8 @@ async function downloadSingleSticker(vehNo, fmt = "png") {
   const item = stickerVehiclesCache.find((i) => i.vehicle_no === vehNo);
   if (!item) return;
   const qrOnly = ($("dl-scope")?.value || "SLIP") === "QR_ONLY";
-  const svg = buildStickerStandaloneSvg(item, qrOnly);
+  const unit = buildStickerUnitsList(getSelectedStickerItems()).find(u => u.primary.vehicle_no === vehNo);
+  const svg = buildStickerStandaloneSvg(item, qrOnly, unit?.secondary);
   if (fmt === "svg") {
     const blob = new Blob([svg], { type: "image/svg+xml" });
     const url = URL.createObjectURL(blob);
@@ -4954,6 +4955,12 @@ function getBigSheetDims() {
   return { pw, ph, size, orient };
 }
 
+let sheetIndex = 0;
+let allSheets = [];
+function moveSheet(delta) {
+  sheetIndex = Math.max(0, sheetIndex + delta);
+  renderBigSheetPreview();
+}
 let activeBigSheetSvg = "";
 function renderBigSheetPreview() {
   const host = $("sh-preview-host");
@@ -4965,64 +4972,94 @@ function renderBigSheetPreview() {
   const dims = getStickerUnitDimsMm();
   const wMm = dims.w;
   const hMm = dims.h;
-  const autoCols = Math.max(1, Math.floor((pw - margin * 2 + gap) / (wMm + gap)));
-  const autoRows = Math.max(1, Math.floor((ph - margin * 2 + gap) / (hMm + gap)));
-  const cols = Number($("sh-cols-ovr")?.value || 0) || autoCols;
-  const rows = Number($("sh-rows-ovr")?.value || 0) || autoRows;
+  const autoCols = Math.max(0, Math.floor((pw - margin * 2 + gap) / (wMm + gap)));
+  const autoRows = Math.max(0, Math.floor((ph - margin * 2 + gap) / (hMm + gap)));
+  const cols = Math.min(autoCols, Math.max(0, Math.floor(Number($("sh-cols-ovr").value))) || autoCols);
+  const rows = Math.min(autoRows, Math.max(0, Math.floor(Number($("sh-rows-ovr").value))) || autoRows);
   const perPage = cols * rows;
-
-  let items = getSelectedStickerItems();
-  if ($("sh-group-cat")?.checked) {
-    items = [...items].sort((a, b) => a.category.localeCompare(b.category));
+  const items = getSelectedStickerItems();
+  const groups = new Map();
+  for (const item of items) {
+    const key = $("sh-group-cat").checked ? item.category : "";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
   }
-  let units = buildStickerUnitsList(items);
-  if ($("sh-repeat-one")?.checked && units.length) {
-    const first = units[0];
-    units = Array.from({ length: perPage }, () => first);
+  let units = Array.from(groups.values()).flatMap(buildStickerUnitsList);
+  if ($("sh-repeat-one").checked && units.length) units = Array(perPage).fill(units[0]);
+  const pages = [];
+  let slots = [];
+  let previousCategory;
+  for (const unit of units) {
+    if (!perPage) break;
+    if ($("sh-cat-row-break").checked && previousCategory !== unit.primary.category) {
+      while (slots.length % cols) slots.push(null);
+    }
+    if (slots.length === perPage) { pages.push(slots); slots = []; }
+    slots.push(unit);
+    previousCategory = unit.primary.category;
   }
-
-  if (info) info.textContent = `Sheet: ${pw}×${ph} mm | Sticker: ${wMm}×${hMm} mm | Grid: ${cols} Cols × ${rows} Rows (${perPage}/page) | Rendering: ${units.length} unit(s)`;
-  if (!units.length) {
+  if (slots.length) pages.push(slots);
+  sheetIndex = Math.min(sheetIndex, Math.max(0, pages.length - 1));
+  $("sheet-prev").disabled = sheetIndex === 0;
+  $("sheet-next").disabled = sheetIndex + 1 >= pages.length;
+  $("sheet-number").textContent = pages.length ? `Sheet ${sheetIndex + 1} of ${pages.length}` : "No sheets";
+  info.textContent = `${pw} × ${ph} mm  ·  ${cols} columns × ${rows} rows  ·  ${units.length} labels`;
+  if (!pages.length) {
     activeBigSheetSvg = "";
-    host.innerHTML = `<div class="muted-sm" style="padding:2rem;">Select vehicles in Thermal tab (or enable Fill 1st Vehicle) to build Big Sheet.</div>`;
+    allSheets = [];
+    host.textContent = perPage ? "Select vehicles in Roll labels." : "Label exceeds the printable area. Change the sheet size or margins.";
     return;
   }
-
   const vbW = pw * 10;
   const vbH = ph * 10;
   const showCut = !!$("sh-cut-border")?.checked;
-  const newRowPerCat = !!$("sh-cat-row-break")?.checked;
-  const pageUnits = units.slice(0, perPage);
-  const parts = [`<rect x="0" y="0" width="${vbW}" height="${vbH}" fill="#ffffff"/>`];
-
-  let colIdx = 0;
-  let rowIdx = 0;
-  let lastCat = null;
-
-  for (const u of pageUnits) {
-    const curCat = u.primary.category;
-    if (newRowPerCat && lastCat !== null && curCat !== lastCat && colIdx > 0) {
-      colIdx = 0;
-      rowIdx++;
-    }
-    if (rowIdx >= rows) break;
-    const x = (margin + colIdx * (wMm + gap)) * 10;
-    const y = (margin + rowIdx * (hMm + gap)) * 10;
-    const unitSvg = buildStickerInnerSvg(u.primary, false, u.secondary);
-    parts.push(`<g transform="translate(${x},${y})">${unitSvg.inner}</g>`);
-    if (showCut) {
-      parts.push(`<rect x="${x}" y="${y}" width="${wMm * 10}" height="${hMm * 10}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="10,8"/>`);
-    }
-    lastCat = curCat;
-    colIdx++;
-    if (colIdx >= cols) {
-      colIdx = 0;
-      rowIdx++;
-    }
-  }
-
-  activeBigSheetSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}mm" height="${ph}mm" viewBox="0 0 ${vbW} ${vbH}">${parts.join("")}</svg>`;
+  allSheets = pages.map(page => {
+    const parts = [`<rect width="${vbW}" height="${vbH}" fill="white"/>`];
+    page.forEach((unit, slot) => {
+      if (!unit) return;
+      const x = (margin + (slot % cols) * (wMm + gap)) * 10;
+      const y = (margin + Math.floor(slot / cols) * (hMm + gap)) * 10;
+      const label = buildStickerInnerSvg(unit.primary, false, unit.secondary);
+      parts.push(`<g transform="translate(${x},${y})">${label.inner}</g>`);
+      if (showCut) parts.push(`<rect x="${x}" y="${y}" width="${label.vbW}" height="${label.vbH}" fill="none" stroke="#777" stroke-dasharray="6 6"/>`);
+    });
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}mm" height="${ph}mm" viewBox="0 0 ${vbW} ${vbH}">${parts.join("")}</svg>`;
+  });
+  activeBigSheetSvg = allSheets[sheetIndex];
   host.innerHTML = `<div class="sh-svg-preview">${activeBigSheetSvg}</div>`;
+}
+
+// Canvas encoders default to screen density. Supply the physical print density
+// as a PNG pHYs chunk or a JPEG JFIF density record.
+function sheetRasterBlob(dataUrl, dpi, format) {
+  const bytes = Uint8Array.from(atob(dataUrl.split(",")[1]), ch => ch.charCodeAt(0));
+  if (format === "jpg") {
+    const jfif = Uint8Array.of(255,224,0,16,74,70,73,70,0,1,1,1,dpi >> 8,dpi & 255,dpi >> 8,dpi & 255,0,0);
+    const existing = bytes[2] === 255 && bytes[3] === 224 && bytes[6] === 74;
+    const offset = existing ? 4 + (bytes[4] << 8) + bytes[5] : 2;
+    return new Blob([bytes.slice(0,2), jfif, bytes.slice(offset)], {type:"image/jpeg"});
+  }
+  const chunk = new Uint8Array(21);
+  const view = new DataView(chunk.buffer);
+  view.setUint32(0, 9);
+  chunk.set([112,72,89,115], 4);
+  view.setUint32(8, Math.round(dpi / 0.0254));
+  view.setUint32(12, Math.round(dpi / 0.0254));
+  chunk[16] = 1;
+  let crc = -1;
+  for (const byte of chunk.slice(4,17)) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  view.setUint32(17, ~crc);
+  const parts = [bytes.slice(0,33), chunk];
+  const source = new DataView(bytes.buffer);
+  for (let pos = 33; pos < bytes.length;) {
+    const end = pos + 12 + source.getUint32(pos);
+    if (source.getUint32(pos + 4) !== 0x70485973) parts.push(bytes.subarray(pos, end));
+    pos = end;
+  }
+  return new Blob(parts, {type:"image/png"});
 }
 
 async function downloadSheetExport(fmt) {
@@ -5032,7 +5069,7 @@ async function downloadSheetExport(fmt) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `NCRVS_Sheet_Vector_${getISTParts(new Date()).date}.svg`;
+    a.download = `NCRVS_Sheet_${sheetIndex + 1}_Vector_${getISTParts(new Date()).date}.svg`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -5043,9 +5080,13 @@ async function downloadSheetExport(fmt) {
 
   const { pw, ph, orient } = getBigSheetDims();
   const dpi = Number($("sh-dpi")?.value || 300);
-  const dpiScale = Math.min(dpi / 25.4, 24);
-  const wPx = Math.min(8192, Math.round(pw * dpiScale));
-  const hPx = Math.min(8192, Math.round(ph * dpiScale));
+  const dpiScale = dpi / 25.4;
+  const wPx = Math.round(pw * dpiScale);
+  const hPx = Math.round(ph * dpiScale);
+  if (wPx * hPx > 160000000 || Math.max(wPx, hPx) > 32767) {
+    showToast("This image exceeds the raster limit. Use vector SVG or a lower DPI.", "error");
+    return;
+  }
   showToast(`Rendering ${dpi} DPI ${fmt.toUpperCase()}...`, "success");
   const dataUrl = await svgToRasterDataUrl(activeBigSheetSvg, wPx, hPx, fmt === "jpg" ? "jpg" : "png");
 
@@ -5053,14 +5094,16 @@ async function downloadSheetExport(fmt) {
     if (!window.jspdf?.jsPDF) { showToast("PDF library loading.", "error"); return; }
     const doc = new window.jspdf.jsPDF({ orientation: orient === "L" ? "l" : "p", unit: "mm", format: [pw, ph] });
     doc.addImage(dataUrl, "PNG", 0, 0, pw, ph);
-    doc.save(`NCRVS_Sheet_${dpi}DPI_${getISTParts(new Date()).date}.pdf`);
+    doc.save(`NCRVS_Sheet_${sheetIndex + 1}_${dpi}DPI_${getISTParts(new Date()).date}.pdf`);
     showToast("Big Sheet PDF downloaded!", "success");
     return;
   }
 
   const a = document.createElement("a");
-  a.href = dataUrl;
-  a.download = `NCRVS_Sheet_${dpi}DPI_${getISTParts(new Date()).date}.${fmt}`;
+  const url = URL.createObjectURL(sheetRasterBlob(dataUrl, dpi, fmt));
+  a.href = url;
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  a.download = `NCRVS_Sheet_${sheetIndex + 1}_${dpi}DPI_${getISTParts(new Date()).date}.${fmt}`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -5072,7 +5115,7 @@ function printBigSheet() {
   const { pw, ph } = getBigSheetDims();
   const printArea = $("print-area");
   printArea.className = "";
-  printArea.innerHTML = `<div class="print-label" style="width:${pw}mm;height:${ph}mm;">${activeBigSheetSvg}</div>`;
+  printArea.innerHTML = allSheets.map(svg => `<div class="print-label" style="width:${pw}mm;height:${ph}mm;">${svg}</div>`).join("");
   let styleEl = $("stk-dynamic-page-style");
   if (!styleEl) { styleEl = document.createElement("style"); styleEl.id = "stk-dynamic-page-style"; document.head.appendChild(styleEl); }
   styleEl.textContent = `@page { size: ${pw}mm ${ph}mm; margin: 0; }`;

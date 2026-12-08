@@ -828,13 +828,13 @@
       <div id="tab-stickers" class="dash-tab-pane hidden">
         <div class="section-header">
           <div>
-            <h2>Sticker Print Studio &amp; Gate Posters</h2>
-            <p>TVS LP 46 Trio Thermal (1-Up / 2-Up / Dual Pair), Category Color Coding, Per-Element Style Customizer, Big Sheet &amp; Gate Posters.</p>
+            <h2>QR Print Studio</h2>
+            <p>TVS LP46 Trio · 100 mm across the roll · 75 mm per feed</p>
           </div>
           <div class="cp-subtabs" role="tablist">
-            <button type="button" class="cp-tab active" data-stk-pane="thermal" onclick="switchStickerStudioMode('thermal')">Thermal &amp; Pair Stickers</button>
-            <button type="button" class="cp-tab" data-stk-pane="sheet" onclick="switchStickerStudioMode('sheet')">A4 / A3 Big Sheet</button>
-            <button type="button" class="cp-tab" data-stk-pane="posters" onclick="switchStickerStudioMode('posters')">Depot Gate Posters</button>
+            <button type="button" class="cp-tab active" data-stk-pane="thermal" onclick="switchStickerStudioMode('thermal')">Roll labels</button>
+            <button type="button" class="cp-tab" data-stk-pane="sheet" onclick="switchStickerStudioMode('sheet')">Vinyl sheets</button>
+            <button type="button" class="cp-tab" data-stk-pane="posters" onclick="switchStickerStudioMode('posters')">Gate posters</button>
           </div>
         </div>
 
@@ -842,10 +842,10 @@
         <div class="glass-panel stk-color-bar" style="margin-bottom:1rem;padding:0.75rem 1rem;">
           <div class="flex-between" style="flex-wrap:wrap;gap:0.75rem;">
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <input id="stk-color-mode" type="hidden" value="COLOR" />
+              <input id="stk-color-mode" type="hidden" value="BW" />
               <div class="cp-subtabs" style="padding:3px;">
-                <button id="btn-stk-mode-color" type="button" class="cp-tab active" onclick="setStickerColorMode('COLOR')">Colorful (Category)</button>
-                <button id="btn-stk-mode-bw" type="button" class="cp-tab" onclick="setStickerColorMode('BW')">Black &amp; White (Thermal)</button>
+                <button id="btn-stk-mode-color" type="button" class="cp-tab" onclick="setStickerColorMode('COLOR')">Colorful (Category)</button>
+                <button id="btn-stk-mode-bw" type="button" class="cp-tab active" onclick="setStickerColorMode('BW')">Black &amp; White (Thermal)</button>
               </div>
               <div id="stk-cat-swatches" class="stk-cat-swatches"></div>
             </div>
@@ -869,7 +869,7 @@
                 <label for="stk-size-preset">Size Preset</label>
                 <div class="input-wrap no-icon">
                   <select id="stk-size-preset" onchange="applyStickerSizePreset(this.value)">
-                    <option value="100x75" selected>100 &times; 75 mm (TVS Trio Roll)</option>
+                    <option value="100x75" selected>100 &times; 75 mm (TVS LP46 Trio)</option>
                     <option value="50x75">50 &times; 75 mm (Half Slip)</option>
                     <option value="50x50">50 &times; 50 mm (Square)</option>
                     <option value="50x25">50 &times; 25 mm (Mini)</option>
@@ -881,20 +881,20 @@
                 </div>
               </div>
               <div class="field" style="margin:0;">
-                <label for="stk-width">Width (mm)</label>
+                <label for="stk-width">Roll width (mm)</label>
                 <div class="input-wrap no-icon"><input id="stk-width" type="number" min="15" max="300" value="100" oninput="onStickerDimInput()" /></div>
               </div>
               <div class="field" style="margin:0;">
-                <label for="stk-height">Height (mm)</label>
+                <label for="stk-height">Feed length (mm)</label>
                 <div class="input-wrap no-icon"><input id="stk-height" type="number" min="15" max="300" value="75" oninput="onStickerDimInput()" /></div>
               </div>
               <div class="field" style="margin:0;">
                 <label for="stk-cols">Slip / Print Mode</label>
                 <div class="input-wrap no-icon">
                   <select id="stk-cols" onchange="onSlipModeChange()">
-                    <option value="PAIR_SIDE" selected>Dual Pair: Vehicle + Rider (Left | Right)</option>
-                    <option value="CLUB_2UP">2-in-1 Space Saver (2 Vehicles / Label)</option>
-                    <option value="SINGLE">1-Up Full Label (Single Vehicle)</option>
+                    <option value="PAIR_SIDE" selected>Vehicle + rider · side by side</option>
+                    <option value="CLUB_2UP">Club · two vehicles</option>
+                    <option value="SINGLE">Single · full label</option>
                     <option value="PAIR_STACK">Dual Pair: Vehicle + Rider (Top / Bottom)</option>
                   </select>
                 </div>
@@ -1223,7 +1223,7 @@
         <div id="stk-pane-sheet" class="stk-pane hidden">
           <div class="sticker-studio-grid">
             <div class="glass-panel" style="padding:1rem 1.1rem;">
-              <h3 style="margin-bottom:0.75rem;">UHD Vinyl / Digital Press Big Sheet</h3>
+              <h3 style="margin-bottom:0.75rem;">Vinyl sheet setup</h3>
               <div class="grid-2" style="gap:0.55rem;margin-bottom:0.65rem;">
                 <div class="field" style="margin:0;">
                   <label for="sh-page-size">Paper / Vinyl Roll Size</label>
@@ -1306,12 +1306,13 @@
                 <button type="button" class="btn-secondary amber" onclick="downloadSheetExport('png')">UHD PNG</button>
                 <button type="button" class="btn-ghost-sm" onclick="downloadSheetExport('jpg')">JPG</button>
                 <button type="button" class="btn-ghost-sm" onclick="downloadSheetExport('svg')">Vector SVG</button>
-                <button type="button" class="btn-primary sm-btn" onclick="printBigSheet()">Print Sheet</button>
+                <button type="button" class="btn-primary sm-btn" onclick="printBigSheet()">Print all sheets</button>
               </div>
             </div>
 
             <div class="glass-panel">
               <h3 style="margin-bottom:0.75rem;">Sheet Layout Preview</h3>
+              <div class="sheet-pager"><button type="button" id="sheet-prev" class="btn-ghost-sm" onclick="moveSheet(-1)">Previous</button><output id="sheet-number" aria-live="polite"></output><button type="button" id="sheet-next" class="btn-ghost-sm" onclick="moveSheet(1)">Next</button></div>
               <div id="sh-preview-host" class="stk-preview-stage"></div>
             </div>
           </div>
