@@ -66,6 +66,11 @@
             <p>Sign in with your Super Admin, Supervisor, Guard, or Staff credentials.</p>
           </div>
 
+          <div id="reader-access" class="field hidden">
+            <label for="reader-shortcut">Open your read-only backup shortcut</label>
+            <input id="reader-shortcut" type="file" accept=".url" />
+            <small id="reader-access-message" role="status">Choose the Open NCRVS read-only.url file to enable sign-in in this tab.</small>
+          </div>
           <form id="signin-form" onsubmit="handleSignIn(event)" novalidate>
             <div class="field">
               <label for="login-username">Username / Mobile Number</label>

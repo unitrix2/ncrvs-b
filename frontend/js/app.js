@@ -2484,7 +2484,32 @@ function closePublicPassView() {
   init();
 }
 
+function setupReaderSignIn() {
+  if (sessionStorage.getItem(readerKeyName)) return;
+  $("reader-access").classList.remove("hidden");
+  $("signin-btn").disabled = true;
+  $("reader-shortcut").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 4096) throw new Error();
+      const text = await file.text();
+      const match = text.match(/^URL=(.+)$/mi);
+      const url = new URL(match[1].trim());
+      if (url.origin !== location.origin || url.pathname !== location.pathname ||
+          !/^#reader=[A-Za-z0-9_-]{43}$/.test(url.hash)) throw new Error();
+      sessionStorage.setItem(readerKeyName, url.hash.slice(8));
+      $("reader-access").classList.add("hidden");
+      $("signin-btn").disabled = false;
+      $("login-username").focus();
+    } catch {
+      $("reader-access-message").textContent = "Choose the original NCRVS read-only .url file provided in the chat.";
+    }
+  });
+}
+
 async function init() {
+  if (location.hash !== "#print-studio") setupReaderSignIn();
   if (localStorage.getItem("ncrvs_sidebar_collapsed") === "1" && $("app-layout")) {
     $("app-layout").classList.add("collapsed");
   }
