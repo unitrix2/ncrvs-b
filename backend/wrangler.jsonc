@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ncrvs-api",
-  "main": "src/index.js",
+  "name": "ncrvs-b-readonly",
+  "main": "src/readonly.js",
   "compatibility_date": "2026-01-01",
   "d1_databases": [
     {
@@ -10,8 +10,6 @@
       "database_id": "23660a2f-d326-422a-b534-22a959f91fda"
     }
   ],
-  "vars": {
-    "APP_NAME": "NCRVS Coaching Depot Kanpur",
-    "AUTH_SECRET": "ncrvs-kanpur-depot-2026-hmac-key"
-  }
+  "workers_dev": true,
+  "preview_urls": false
 }

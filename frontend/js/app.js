@@ -1,6 +1,11 @@
 // NCRVS Frontend Application (Phase 1 + Phase 2: Dynamic Registration, User Types & Field Control)
-const API_BASE = "https://ncrvs-api.clickworld.workers.dev";
-const TOKEN_KEY = "ncrvs_auth_token";
+const API_BASE = location.hash === "#print-studio" ? null : "https://ncrvs-b-readonly.clickworld.workers.dev";
+const TOKEN_KEY = "ncrvs_b_reader_session";
+const readerKeyName = "ncrvs_b_reader_key";
+if (location.hash.startsWith("#reader=")) {
+  sessionStorage.setItem(readerKeyName, location.hash.slice(8));
+  history.replaceState(null, "", location.pathname + location.search);
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -103,11 +108,17 @@ function setLoading(btnId, loading) {
 }
 
 async function apiFetch(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  if (method !== "GET" && !(method === "POST" && path === "/api/auth/login")) {
+    throw new Error("Read-only backup. This action would change live data.");
+  }
   const token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
   const headers = {
     "Content-Type": "application/json",
     ...(options.headers || {})
   };
+  const readerKey = sessionStorage.getItem(readerKeyName);
+  if (readerKey) headers["X-Preview-Key"] = readerKey;
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
@@ -123,7 +134,7 @@ async function checkApiHealth() {
   if (!badge) return;
   try {
     await apiFetch("/api/health");
-    badge.textContent = "Server Online";
+    badge.textContent = "Live data · Read only";
   } catch {
     badge.textContent = "Server Offline";
     badge.style.color = "#fda4af";
@@ -884,7 +895,6 @@ function renderUsersList() {
           </td>
           <td>
             <div class="mono" style="font-size:0.78rem;">${esc(u.mobile || "—")}</div>
-            <div style="margin-top:0.25rem;"><button type="button" class="pass-pill" onclick="toggleShowPass(this, '${esc(u.admin_plain_pass || "1234")}')">&#128273; &bull;&bull;&bull;&bull;</button></div>
           </td>
           <td>
             ${isMainAdmin ? `<span class="muted-sm">—</span>` : `<div class="tbl-vehicles">${vehChipsHtml}<button type="button" class="btn-add-veh" onclick="openVehicleModal(${u.id}, '${esc(u.full_name)}')">+ Add</button></div>`}
@@ -978,7 +988,6 @@ function renderUsersList() {
             </div>
             <div class="u-meta-item" title="Click to reveal password">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-              <button type="button" class="pass-pill" onclick="toggleShowPass(this, '${esc(u.admin_plain_pass || "1234")}')">&#128273; &bull;&bull;&bull;&bull;</button>
             </div>
             <div class="u-meta-item" title="Account Status &amp; Rights">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -2487,8 +2496,6 @@ async function init() {
     await loadPublicDigitalPass(passParam);
     return;
   }
-
-  loadSelfRegConfig();
 
   const token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
   if (token) {
@@ -4426,7 +4433,7 @@ function buildStickerQrPayload(item) {
   if (qrMode === "DIGITAL_URL") {
     const urlMode = $("dp-url-mode")?.value || "encrypted";
     const passVal = (urlMode === "encrypted" && item.digital_token) ? item.digital_token : item.vehicle_no;
-    return `${window.location.origin}/?pass=${encodeURIComponent(passVal)}`;
+    return `${window.location.origin}${window.location.pathname}?pass=${encodeURIComponent(passVal)}`;
   }
   const lines = [`NCRVS:${item.vehicle_no}`];
   if ($("qf-veh")?.checked) lines.push(`VEH: ${item.vehicle_no} (${item.vehicle_type})`);

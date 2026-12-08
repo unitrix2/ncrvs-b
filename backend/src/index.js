@@ -850,7 +850,7 @@ export default {
       }
 
       if (path === "/api/auth/login" && request.method === "POST") {
-        await ensureSuperAdmin(env);
+        if (!env.READ_ONLY) await ensureSuperAdmin(env);
         const body = await request.json().catch(() => ({}));
         const rawInput = String(body.username || "").trim();
         const username = rawInput.toLowerCase();
@@ -876,7 +876,7 @@ export default {
 
         const inputHash = await hashPassword(password);
         if (inputHash !== user.password_hash) {
-          await logAudit(env, user.id, user.username, "LOGIN_FAILED", "AUTH", { reason: "Invalid password" });
+          if (!env.READ_ONLY) await logAudit(env, user.id, user.username, "LOGIN_FAILED", "AUTH", { reason: "Invalid password" });
           return jsonResponse({ ok: false, error: "Invalid username or password." }, 401);
         }
 
@@ -888,11 +888,13 @@ export default {
           secret
         );
 
-        await env.DB.prepare(
-          "INSERT INTO audit_logs (actor_id, actor_username, action, target, details_json) VALUES (?, ?, ?, ?, ?)"
-        )
-          .bind(user.id, user.username, "LOGIN", "AUTH", JSON.stringify({ role: user.role }))
-          .run();
+        if (!env.READ_ONLY) {
+          await env.DB.prepare(
+            "INSERT INTO audit_logs (actor_id, actor_username, action, target, details_json) VALUES (?, ?, ?, ?, ?)"
+          )
+            .bind(user.id, user.username, "LOGIN", "AUTH", JSON.stringify({ role: user.role }))
+            .run();
+        }
 
         return jsonResponse({
           ok: true,
