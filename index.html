@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NCRVS &mdash; Coaching Depot Kanpur | Vehicle Safety & Gate Control</title>
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'" />
+  <meta name="theme-color" content="#060b16" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Subtle Ambient Background -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-orb bg-orb-amber"></div>
+    <div class="bg-orb bg-orb-emerald"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== PUBLIC DIGITAL VEHICLE PASS (QR SCAN VIEW) ==================== -->
+  <section id="public-pass-view" class="pub-pass-shell hidden">
+    <div id="public-pass-card-host" class="pub-pass-card-host"></div>
+  </section>
+
+  <!-- ==================== AUTH VIEW (LOGIN / SELF-REGISTRATION) ==================== -->
+  <main id="auth-view" class="auth-shell">
+    <button type="button" class="theme-toggle-btn auth-theme-btn" onclick="toggleTheme()" title="Switch Dark / Light Theme" aria-label="Toggle Theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <!-- Mobile Mode Switcher (visible < 860px) -->
+    <div class="mobile-switcher">
+      <button type="button" id="mob-tab-signin" class="mob-tab active" onclick="setAuthMode('signin')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Sign In
+      </button>
+      <button type="button" id="mob-tab-signup" class="mob-tab" onclick="setAuthMode('signup')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        Self Register
+      </button>
+    </div>
+
+    <section id="auth-card" class="auth-card" data-mode="signin">
+      <!-- FORM PANEL (Right on Sign In -> Glides to Left on Sign Up) -->
+      <div class="panel panel-form">
+        <!-- SIGN IN FORM -->
+        <div class="form-layer form-signin">
+          <div class="form-head">
+            <div class="eyebrow-pill">
+              <span class="dot-pulse"></span>
+              SECURE GATE PORTAL
+            </div>
+            <h1>Welcome Back</h1>
+            <p>Sign in with your Super Admin, Supervisor, Guard, or Staff credentials.</p>
+          </div>
+
+          <form id="signin-form" onsubmit="handleSignIn(event)" novalidate>
+            <div class="field">
+              <label for="login-username">Username / Mobile Number</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <input id="login-username" name="username" type="text" autocomplete="username" placeholder="Username or 10-digit mobile" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="login-password">Password</label>
+                <span class="hint-tag">Case sensitive</span>
+              </div>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+                <button type="button" class="eye-btn" onclick="togglePassword('login-password', this)" aria-label="Show password">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-meta">
+              <label class="checkbox-wrap">
+                <input id="remember-me" type="checkbox" checked />
+                <span class="checkmark"></span>
+                <span>Keep me signed in</span>
+              </label>
+              <span class="api-badge" id="api-status-badge">API Ready</span>
+            </div>
+
+            <div id="signin-error" class="alert-error hidden"></div>
+
+            <button type="submit" id="signin-btn" class="btn-primary">
+              <span class="btn-text">Sign In to NCRVS</span>
+              <span class="btn-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+              <span class="spinner hidden"></span>
+            </button>
+          </form>
+
+          <div class="form-footer">
+            <span>New vehicle at Coaching Depot?</span>
+            <button type="button" class="link-switch" onclick="setAuthMode('signup')">
+              Self Registration
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- SELF REGISTRATION (SIGN UP) FORM -->
+        <div class="form-layer form-signup">
+          <div class="form-head compact">
+            <div class="flex-between">
+              <div class="eyebrow-pill emerald">
+                <span class="dot-pulse emerald"></span>
+                SELF REGISTRATION
+              </div>
+              <button type="button" class="status-pill-btn" onclick="toggleStatusDrawer()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Track Status
+              </button>
+            </div>
+            <h1 id="sr-title">Register Vehicle</h1>
+            <p id="sr-subtitle">Submit your vehicle &amp; staff details for Super Admin / Supervisor approval.</p>
+          </div>
+
+          <!-- Track Status Drawer -->
+          <div id="status-drawer" class="status-drawer hidden">
+            <div class="drawer-head">
+              <span>Check Request Status</span>
+              <button type="button" onclick="toggleStatusDrawer()">Close</button>
+            </div>
+            <form onsubmit="handleCheckStatus(event)" class="drawer-form">
+              <input id="status-query" type="text" placeholder="Enter REQ-0001 or Vehicle No (UP78...)" required />
+              <button type="submit">Check</button>
+            </form>
+            <div id="status-result" class="status-result hidden"></div>
+          </div>
+
+          <div id="sr-disabled-banner" class="alert-error hidden" style="text-align:center;">
+            Self-Registration is currently disabled by Super Admin. Please contact Depot Admin.
+          </div>
+
+          <form id="signup-form" onsubmit="handleSignUp(event)" novalidate>
+            <div id="sr-fields-grid" class="sr-dyn-grid"></div>
+
+            <div id="signup-error" class="alert-error hidden"></div>
+            <div id="signup-success" class="alert-success hidden"></div>
+
+            <button type="submit" id="signup-btn" class="btn-primary emerald">
+              <span class="btn-text">Submit Registration Request</span>
+              <span class="btn-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="spinner hidden"></span>
+            </button>
+          </form>
+
+          <div class="form-footer">
+            <span>Already have an approved account?</span>
+            <button type="button" class="link-switch" onclick="setAuthMode('signin')">
+              Back to Sign In
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BRAND / INFO OVERLAY PANEL (Left on Sign In -> Glides to Right on Sign Up) -->
+      <div class="panel panel-brand">
+        <div class="brand-glow"></div>
+
+        <!-- Intro Content (Visible when mode = signin) -->
+        <div class="brand-layer brand-signin">
+          <div class="brand-top">
+            <div class="logo-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div>
+              <div class="brand-title">NCRVS</div>
+              <div class="brand-sub">NORTH CENTRAL RAILWAY &bull; KANPUR</div>
+            </div>
+          </div>
+
+          <div class="brand-hero">
+            <span class="depot-chip">Coaching Depot Kanpur</span>
+            <h2>Vehicle Safety &amp; Smart Gate Control</h2>
+            <p>Unified security command for Depot Gates, Supervisor approvals, Safety inspections, and Digital QR vehicle passes.</p>
+          </div>
+
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="f-icon amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div>
+                <strong>Granular Role Control</strong>
+                <span>Super Admin manages Guards, Staff &amp; Supervisors (SSE/OS/Ch.OS) with custom permissions.</span>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="f-icon emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </div>
+              <div>
+                <strong>Entry / Exit &amp; Safety Audit</strong>
+                <span>Real-time gate verification, safety compliance checks, and tamper-proof logs.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="brand-cta">
+            <p>Need a vehicle pass for Depot entry?</p>
+            <button type="button" class="btn-glass" onclick="setAuthMode('signup')">
+              Switch to Self Registration
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Registration Info Content (Visible when mode = signup) -->
+        <div class="brand-layer brand-signup">
+          <div class="brand-top">
+            <div class="logo-mark emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+            </div>
+            <div>
+              <div class="brand-title">NCRVS</div>
+              <div class="brand-sub">SELF-REGISTRATION PORTAL</div>
+            </div>
+          </div>
+
+          <div class="brand-hero">
+            <span class="depot-chip emerald">3-Step Approval Flow</span>
+            <h2>Fast Digital Pass Onboarding</h2>
+            <p>Register your personal or official vehicle in under a minute. Once verified, you receive gate access &amp; QR pass.</p>
+          </div>
+
+          <div class="steps-timeline">
+            <div class="step-row">
+              <span class="step-num">01</span>
+              <div>
+                <strong>Submit Vehicle &amp; Staff Info</strong>
+                <span>Get an instant Request ID (<span class="mono">REQ-XXXX</span>) to track status.</span>
+              </div>
+            </div>
+            <div class="step-row">
+              <span class="step-num">02</span>
+              <div>
+                <strong>In-Charge / Admin Review</strong>
+                <span>Super Admin or Section Supervisor verifies your details.</span>
+              </div>
+            </div>
+            <div class="step-row">
+              <span class="step-num">03</span>
+              <div>
+                <strong>Gate Pass &amp; Safety Ready</strong>
+                <span>Sign in anytime to view your pass and gate movement history.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="brand-cta">
+            <p>Already registered with NCRVS?</p>
+            <button type="button" class="btn-glass" onclick="setAuthMode('signin')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Back to Sign In
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== AUTHENTICATED DASHBOARD SHELL ==================== -->
+  <section id="app-view" class="app-shell hidden">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <div class="app-layout" id="app-layout">
+      <!-- COLLAPSIBLE LEFT SIDEBAR -->
+      <aside id="sidebar" class="sidebar" aria-label="Main Sidebar Navigation">
+        <div class="sidebar-top">
+          <div class="sidebar-brand">
+            <div class="logo-mark sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div class="sb-brand-text">
+              <div class="sb-title">NCRVS</div>
+              <div class="sb-sub">KANPUR DEPOT</div>
+            </div>
+          </div>
+
+          <button type="button" id="sidebar-toggle-btn" class="sb-collapse-btn" onclick="toggleSidebar()" title="Collapse / Expand Sidebar" aria-label="Toggle Sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+        </div>
+
+        <div class="sb-scroll">
+        <div class="sb-section-label">WORKSPACE</div>
+        <nav class="sb-nav">
+          <button type="button" class="sb-item active" data-tab="overview" data-tooltip="Overview" onclick="switchDashTab('overview')">
+            <span class="sb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            </span>
+            <span class="sb-label">Overview</span>
+          </button>
+
+          <button type="button" class="sb-item" data-tab="registration" data-tooltip="Registration" onclick="switchDashTab('registration')">
+            <span class="sb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            </span>
+            <span class="sb-label">Registration</span>
+          </button>
+
+          <button type="button" class="sb-item" data-tab="approvals" data-tooltip="Approvals" onclick="switchDashTab('approvals')">
+            <span class="sb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span class="sb-label">Approvals</span>
+            <span class="sb-pill" id="sb-approvals-pill">0</span>
+          </button>
+
+          <button type="button" class="sb-item" data-tab="users" data-tooltip="Users &amp; Directory" onclick="switchDashTab('users')">
+            <span class="sb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="sb-label">Users &amp; Directory</span>
+            <span class="sb-pill" id="sb-users-pill">0</span>
+          </button>
+
+          <button type="button" class="sb-item" data-tab="reports" data-tooltip="Reports &amp; Logs" onclick="switchDashTab('reports')">
+            <span class="sb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </span>
+            <span class="sb-label">Reports &amp; Logs</span>
+          </button>
+
+          <button type="button" class="sb-item" data-tab="gate" data-tooltip="Gate Control &amp; QR" onclick="switchDashTab('gate')">
+            <span class="sb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </span>
+            <span class="sb-label">Gate Control</span>
+            <span class="sb-pill emerald" id="sb-inside-pill">0</span>
+          </button>
+
+          <button type="button" class="sb-item" data-tab="stickers" data-tooltip="Sticker Print Studio" onclick="switchDashTab('stickers')">
+            <span class="sb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </span>
+            <span class="sb-label">Sticker Print</span>
+            <span class="sb-pill" id="sb-stickers-pill">0</span>
+          </button>
+
+          <button type="button" class="sb-item" data-tab="builder" data-tooltip="Control Panel" onclick="switchDashTab('builder')">
+            <span class="sb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            </span>
+            <span class="sb-label">Control Panel</span>
+            <span class="sb-pill emerald" id="sb-roles-pill">0</span>
+          </button>
+        </nav>
+
+        <div class="sb-section-label">UPCOMING MODULES</div>
+        <div class="sb-nav sb-upcoming">
+          <div class="sb-item muted" data-tooltip="Role Permissions (Next)">
+            <span class="sb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="sb-label">Permissions</span>
+            <span class="sb-soon">Soon</span>
+          </div>
+        </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sb-user-card">
+            <span class="user-avatar" id="dash-avatar">A</span>
+            <div class="sb-user-meta">
+              <strong id="dash-name">Super Admin</strong>
+              <span id="dash-role" class="mono">SUPER_ADMIN</span>
+            </div>
+          </div>
+          <button type="button" class="sb-logout-btn" onclick="handleLogout()" data-tooltip="Logout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span class="sb-label">Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <div class="main-stage">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="mob-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="Open Menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div>
+              <div class="topbar-title" id="page-title">Overview</div>
+              <div class="topbar-sub">Coaching Depot Kanpur &bull; Vehicle Safety &amp; Gate Control</div>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch Dark / Light Theme" aria-label="Toggle Theme">
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <span class="api-badge">Database Connected</span>
+            <button type="button" class="btn-logout" onclick="handleLogout()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Logout
+            </button>
+          </div>
+        </header>
+
+        <div class="dash-container">
+      <!-- TAB 1: OVERVIEW -->
+      <div id="tab-overview" class="dash-tab-pane">
+        <div class="welcome-banner">
+          <div>
+            <span class="eyebrow-pill">
+              <span class="dot-pulse"></span>
+              SUPER ADMIN CONTROL CENTER
+            </span>
+            <h2>Welcome, <span id="welcome-user" class="accent-name">Super Admin</span></h2>
+            <p>Create User Types, customize every Registration field &amp; order, and register Guards, Riders, and Supervisors.</p>
+          </div>
+          <div class="stat-row-mini">
+            <div class="status-card">
+              <div class="sc-label">User Types</div>
+              <div class="sc-val mono" id="stat-roles-count">0</div>
+            </div>
+            <div class="status-card">
+              <div class="sc-label">Registered Users</div>
+              <div class="sc-val mono" id="stat-users-count">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-grid">
+          <div class="module-card clickable" onclick="switchDashTab('registration')">
+            <div class="m-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            </div>
+            <h3>User Registration</h3>
+            <p>Register Security Guards, Riders/Staff, Supervisors, or custom User Types using dynamic forms.</p>
+            <span class="m-badge active">Open Registration &rarr;</span>
+          </div>
+
+          <div class="module-card clickable" onclick="switchDashTab('builder')">
+            <div class="m-icon emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </div>
+            <h3>Control Panel</h3>
+            <p>Manage User Types, customize registration fields &amp; order, and configure depot settings.</p>
+            <span class="m-badge active">Open Control Panel &rarr;</span>
+          </div>
+
+          <div class="module-card">
+            <div class="m-icon sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3>Permissions &amp; Gate Control</h3>
+            <p>Role permissions, QR gate scanning, safety checklists, and reports will be added next.</p>
+            <span class="m-badge">Next Phase</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: REGISTRATION PAGE -->
+      <div id="tab-registration" class="dash-tab-pane hidden">
+        <div class="section-header">
+          <div>
+            <h2>User Registration</h2>
+            <p>Select a User Type to register a new user. Fields &amp; order are controlled by Super Admin.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn-secondary" onclick="openRoleModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New User Type
+            </button>
+            <button type="button" class="btn-secondary emerald" onclick="openBuilderForCurrentRole()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Customize Fields
+            </button>
+          </div>
+        </div>
+
+        <!-- User Type Pills -->
+        <div id="reg-role-pills" class="role-pills"></div>
+
+        <div class="reg-layout">
+          <!-- Dynamic Registration Form -->
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h3 id="reg-form-title">Register User</h3>
+                <p id="reg-form-sub" class="muted-sm">Fill in the configured fields below.</p>
+              </div>
+              <button type="button" class="btn-ghost-sm" onclick="renderDynamicRegForm()">Reset</button>
+            </div>
+
+            <form id="dynamic-reg-form" onsubmit="handleCreateUser(event)" novalidate>
+              <div id="dynamic-fields-grid" class="dyn-grid"></div>
+              <div id="reg-form-error" class="alert-error hidden"></div>
+              <button type="submit" id="reg-submit-btn" class="btn-primary">
+                <span class="btn-text">Register User</span>
+                <span class="btn-arrow">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="spinner hidden"></span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2B: DEDICATED USERS & DIRECTORY PAGE -->
+      <div id="tab-users" class="dash-tab-pane hidden">
+        <div class="section-header">
+          <div>
+            <h2>Users &amp; Vehicle Directory</h2>
+            <p>Complete personnel &amp; fleet registry for Coaching Depot Kanpur.</p>
+          </div>
+          <div class="header-actions">
+            <div class="view-switcher" role="group" aria-label="View Mode">
+              <button type="button" id="dir-view-card" class="view-btn active" onclick="setUsersViewMode('card')" title="Card View">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Cards
+              </button>
+              <button type="button" id="dir-view-table" class="view-btn" onclick="setUsersViewMode('table')" title="Table View">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                Table
+              </button>
+            </div>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="users-search" type="text" placeholder="Search name, @id, mobile, vehicle..." oninput="renderUsersList()" />
+            </div>
+            <button type="button" class="btn-secondary" onclick="switchDashTab('registration')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Register User
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="dir-kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <div class="kpi-val mono" id="kpi-total-users">0</div>
+              <div class="kpi-lbl">Total Users</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <div class="kpi-val mono" id="kpi-active-users">0</div>
+              <div class="kpi-lbl">Active Accounts</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </div>
+            <div>
+              <div class="kpi-val mono" id="kpi-total-vehicles">0</div>
+              <div class="kpi-lbl">Registered Vehicles</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon violet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <div class="kpi-val mono" id="kpi-seniors">0</div>
+              <div class="kpi-lbl">Admins &amp; Supervisors</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="users-role-filter-pills" class="role-pills"></div>
+
+        <div class="dir-count-bar">
+          <span>Showing <strong id="users-count-lbl">0</strong> matching profile(s)</span>
+        </div>
+
+        <div id="users-list" class="dir-cards-grid"></div>
+      </div>
+
+      <!-- TAB 2C: APPROVALS QUEUE -->
+      <div id="tab-approvals" class="dash-tab-pane hidden">
+        <div class="section-header">
+          <div>
+            <h2>Self-Registration Approvals</h2>
+            <p>Review incoming vehicle pass requests and approve or reject with remarks.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn-secondary" onclick="loadApprovals()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="role-pills" id="approvals-filter-pills">
+          <button type="button" class="role-pill active" data-ap="PENDING" onclick="setApprovalsFilter('PENDING')">Pending</button>
+          <button type="button" class="role-pill" data-ap="APPROVED" onclick="setApprovalsFilter('APPROVED')">Approved</button>
+          <button type="button" class="role-pill" data-ap="REJECTED" onclick="setApprovalsFilter('REJECTED')">Rejected</button>
+          <button type="button" class="role-pill" data-ap="ALL" onclick="setApprovalsFilter('ALL')">All Requests</button>
+        </div>
+
+        <div id="approvals-list" class="dir-cards-grid"></div>
+      </div>
+
+      <!-- TAB 2D: REPORTS & LOGS -->
+      <div id="tab-reports" class="dash-tab-pane hidden">
+        <div class="section-header">
+          <div>
+            <h2>Reports &amp; Logs</h2>
+            <p>Gate movements, All Riders &amp; Vehicles directory, Individual Dossiers, Approvals &amp; Audit trails with styled Excel export.</p>
+          </div>
+          <div class="cp-subtabs rep-subtabs" role="tablist">
+            <button type="button" class="cp-tab active" data-rep="gate" onclick="switchReportTab('gate')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              Gate Logs
+            </button>
+            <button type="button" class="cp-tab" data-rep="directory" onclick="switchReportTab('directory')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Riders &amp; Vehicles
+            </button>
+            <button type="button" class="cp-tab" data-rep="individual" onclick="switchReportTab('individual')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Individual Dossier
+            </button>
+            <button type="button" class="cp-tab" data-rep="approvals" onclick="switchReportTab('approvals')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Approvals
+            </button>
+            <button type="button" class="cp-tab" data-rep="audit" onclick="switchReportTab('audit')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Audit Logs
+            </button>
+          </div>
+        </div>
+
+        <!-- Reports KPI Strip -->
+        <div class="dir-kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <div class="kpi-val mono" id="rep-kpi-gate-total">0</div>
+              <div class="kpi-lbl">Gate Movements</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <div class="kpi-val mono" id="rep-kpi-inside">0</div>
+              <div class="kpi-lbl">Inside Depot</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div>
+              <div class="kpi-val mono" id="rep-kpi-flags">0</div>
+              <div class="kpi-lbl">Flags / Overstays</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon violet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <div class="kpi-val mono" id="rep-kpi-audit">0</div>
+              <div class="kpi-lbl">Audit Events</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Export Toolbar -->
+        <div class="glass-panel" style="margin-bottom:1.1rem;padding:1rem 1.2rem;">
+          <div class="rep-toolbar">
+            <div class="rep-filters">
+              <div id="rep-individual-wrap" class="rep-ind-wrap hidden">
+                <select id="rep-individual-select" onchange="renderCurrentReport()" title="Select Rider or Vehicle">
+                  <option value="">Select Rider or Vehicle...</option>
+                </select>
+              </div>
+              <input id="rep-from" type="date" onchange="loadCurrentReport()" title="From Date" />
+              <input id="rep-to" type="date" onchange="loadCurrentReport()" title="To Date" />
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="rep-search" type="text" placeholder="Search vehicle, rider, firm, action..." oninput="renderCurrentReport()" />
+              </div>
+              <button type="button" class="btn-ghost-sm" onclick="clearReportFilters()">All Dates</button>
+            </div>
+            <div class="rep-exports">
+              <button type="button" class="btn-secondary emerald" onclick="exportStyledExcel()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export View (.xlsx)
+              </button>
+              <button type="button" class="btn-secondary amber" onclick="exportAllReportsWorkbook()" title="Export all report sheets in one Excel workbook">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                All-in-One (.xlsx)
+              </button>
+              <button type="button" class="btn-ghost-sm" onclick="window.print()">Print</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rep-table-host"></div>
+      </div>
+
+      <!-- TAB 2E: GATE CONTROL & QR SCANNER -->
+      <div id="tab-gate" class="dash-tab-pane hidden">
+        <div class="section-header">
+          <div>
+            <h2>Gate Control &amp; QR Scanner</h2>
+            <p>Scan Digital QR Vehicle Passes or lookup Vehicle Number for instant Entry / Exit &amp; Safety verification.</p>
+          </div>
+          <div class="gate-header-actions">
+            <span class="status-pill ok" id="gate-inside-badge">Inside Depot: 0</span>
+            <button type="button" class="btn-ghost-sm" onclick="loadGateDashboard()">Refresh</button>
+          </div>
+        </div>
+
+        <div class="gate-grid">
+          <!-- Left: QR Camera Scanner + Manual Lookup -->
+          <div class="glass-panel gate-scanner-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Live QR &amp; Vehicle Scanner</h3>
+                <p class="muted-sm">Use camera QR scan, upload QR image, or enter Vehicle No manually.</p>
+              </div>
+            </div>
+
+            <div class="gate-qr-stage" id="gate-qr-stage">
+              <div id="gate-qr-reader" class="gate-qr-reader"></div>
+              <div id="gate-qr-placeholder" class="gate-qr-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Camera idle &mdash; click Start QR Scanner</span>
+              </div>
+            </div>
+
+            <div class="gate-cam-controls">
+              <button type="button" id="gate-scan-toggle-btn" class="btn-secondary emerald" onclick="toggleGateQrScanner()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span id="gate-scan-btn-lbl">Start QR Scanner</span>
+              </button>
+              <button type="button" id="gate-torch-btn" class="btn-ghost-sm hidden" onclick="toggleGateTorch()">Flash Off</button>
+              <input id="gate-qr-file" type="file" accept="image/*" class="hidden" onchange="scanGateQrFromFile(this)" />
+              <button type="button" class="btn-ghost-sm" onclick="document.getElementById('gate-qr-file').click()">Scan Image</button>
+            </div>
+
+            <form onsubmit="handleManualGateLookup(event)" class="gate-manual-form">
+              <div class="input-wrap no-icon" style="flex:1;">
+                <input id="gate-manual-input" type="text" class="mono uppercase" placeholder="Enter Vehicle No (e.g. UP78AB1234) or QR Code" oninput="this.value=this.value.toUpperCase()" />
+              </div>
+              <button type="submit" class="btn-primary sm-btn">Lookup</button>
+            </form>
+          </div>
+
+          <!-- Right: Scanned Vehicle Verification & Action Card -->
+          <div class="glass-panel gate-verify-panel" id="gate-verify-host">
+            <div class="gate-verify-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <h4>Ready for Gate Verification</h4>
+              <p class="muted-sm">Scan a rider's Digital QR Pass or type a Vehicle Number to verify owner photo, pass validity, and record Entry / Exit.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="gate-lists-grid" style="margin-top:1.1rem;">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Currently Inside Depot</h3>
+                <p class="muted-sm">Vehicles with open Entry awaiting Exit.</p>
+              </div>
+            </div>
+            <div id="gate-inside-host"></div>
+          </div>
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Recent Gate Movements</h3>
+                <p class="muted-sm">Latest 25 gate scans.</p>
+              </div>
+            </div>
+            <div id="gate-recent-host"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2F: QR STICKER CUSTOMIZER, TVS LP 46 TRIO, BIG SHEET & GATE POSTERS -->
+      <div id="tab-stickers" class="dash-tab-pane hidden">
+        <div class="section-header">
+          <div>
+            <h2>Sticker Print Studio &amp; Gate Posters</h2>
+            <p>TVS LP 46 Trio Thermal (1-Up / 2-Up / Dual Pair), Category Color Coding, Per-Element Style Customizer, Big Sheet &amp; Gate Posters.</p>
+          </div>
+          <div class="cp-subtabs" role="tablist">
+            <button type="button" class="cp-tab active" data-stk-pane="thermal" onclick="switchStickerStudioMode('thermal')">Thermal &amp; Pair Stickers</button>
+            <button type="button" class="cp-tab" data-stk-pane="sheet" onclick="switchStickerStudioMode('sheet')">A4 / A3 Big Sheet</button>
+            <button type="button" class="cp-tab" data-stk-pane="posters" onclick="switchStickerStudioMode('posters')">Depot Gate Posters</button>
+          </div>
+        </div>
+
+        <!-- Common Color Mode & Category Swatches Bar -->
+        <div class="glass-panel stk-color-bar" style="margin-bottom:1rem;padding:0.75rem 1rem;">
+          <div class="flex-between" style="flex-wrap:wrap;gap:0.75rem;">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <input id="stk-color-mode" type="hidden" value="COLOR" />
+              <div class="cp-subtabs" style="padding:3px;">
+                <button id="btn-stk-mode-color" type="button" class="cp-tab active" onclick="setStickerColorMode('COLOR')">Colorful (Category)</button>
+                <button id="btn-stk-mode-bw" type="button" class="cp-tab" onclick="setStickerColorMode('BW')">Black &amp; White (Thermal)</button>
+              </div>
+              <div id="stk-cat-swatches" class="stk-cat-swatches"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" class="btn-ghost-sm" onclick="toggleCatColorEditor()">Edit Category Colors</button>
+              <button type="button" class="btn-secondary" onclick="saveStickerPolicy()">Save Sticker Policy</button>
+              <button type="button" class="btn-secondary emerald" onclick="printStickers()">Print Stickers</button>
+            </div>
+          </div>
+          <div id="stk-cat-editor" class="stk-cat-editor hidden"></div>
+        </div>
+
+        <!-- PANE 1: THERMAL & DUAL-PAIR STICKER DESIGNER (CONTROLS LEFT + STICKY LIVE PREVIEW RIGHT) -->
+        <div id="stk-pane-thermal" class="stk-pane">
+          <div class="stk-workspace-split">
+            <div class="stk-left-col">
+              <div class="glass-panel" style="padding:1.1rem 1.2rem;margin-bottom:1rem;">
+            <!-- Row 1: Dimensions, Preset, Slip Mode & QR Data Mode -->
+            <div class="stk-dim-row" style="margin-bottom:0.65rem;">
+              <div class="field" style="margin:0;">
+                <label for="stk-size-preset">Size Preset</label>
+                <div class="input-wrap no-icon">
+                  <select id="stk-size-preset" onchange="applyStickerSizePreset(this.value)">
+                    <option value="100x75" selected>100 &times; 75 mm (TVS Trio Roll)</option>
+                    <option value="50x75">50 &times; 75 mm (Half Slip)</option>
+                    <option value="50x50">50 &times; 50 mm (Square)</option>
+                    <option value="50x25">50 &times; 25 mm (Mini)</option>
+                    <option value="100x50">100 &times; 50 mm (Wide Pair)</option>
+                    <option value="86x54">86 &times; 54 mm (I-Card)</option>
+                    <option value="75x100">75 &times; 100 mm (Vertical)</option>
+                    <option value="CUSTOM">Custom Size</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="stk-width">Width (mm)</label>
+                <div class="input-wrap no-icon"><input id="stk-width" type="number" min="15" max="300" value="100" oninput="onStickerDimInput()" /></div>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="stk-height">Height (mm)</label>
+                <div class="input-wrap no-icon"><input id="stk-height" type="number" min="15" max="300" value="75" oninput="onStickerDimInput()" /></div>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="stk-cols">Slip / Print Mode</label>
+                <div class="input-wrap no-icon">
+                  <select id="stk-cols" onchange="onSlipModeChange()">
+                    <option value="PAIR_SIDE" selected>Dual Pair: Vehicle + Rider (Left | Right)</option>
+                    <option value="CLUB_2UP">2-in-1 Space Saver (2 Vehicles / Label)</option>
+                    <option value="SINGLE">1-Up Full Label (Single Vehicle)</option>
+                    <option value="PAIR_STACK">Dual Pair: Vehicle + Rider (Top / Bottom)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="stk-qr-mode">QR Data Mode</label>
+                <div class="input-wrap no-icon">
+                  <select id="stk-qr-mode" onchange="updateStickerPreview()">
+                    <option value="COMPACT_ID" selected>Compact ID Only (Crisp &amp; Fast Scan)</option>
+                    <option value="RICH_TEXT">Rich Offline Text (Scanner + App)</option>
+                    <option value="DIGITAL_URL">Live Digital Pass URL</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Safe Thermal Margin Bar (Uniform OR 4-Side Independent) -->
+            <div class="stk-margin-bar" style="margin-bottom:0.85rem;">
+              <label class="exp-field-chk" style="flex-shrink:0;">
+                <input id="stk-margin-uniform" type="checkbox" checked onchange="toggleMarginMode()" />
+                <span>Uniform Safe Margin (All 4 Sides)</span>
+              </label>
+              <div id="stk-margin-uni-wrap" class="stk-m-inputs">
+                <span class="muted-sm">Margin (mm):</span>
+                <input id="stk-margin" type="number" min="0" max="25" step="0.5" value="3" oninput="updateStickerPreview()" />
+              </div>
+              <div id="stk-margin-4-wrap" class="stk-m-inputs hidden">
+                <label>Top <input id="stk-mt" type="number" min="0" max="25" step="0.5" value="3" oninput="updateStickerPreview()" /></label>
+                <label>Right <input id="stk-mr" type="number" min="0" max="25" step="0.5" value="3" oninput="updateStickerPreview()" /></label>
+                <label>Bottom <input id="stk-mb" type="number" min="0" max="25" step="0.5" value="3" oninput="updateStickerPreview()" /></label>
+                <label>Left <input id="stk-ml" type="number" min="0" max="25" step="0.5" value="3" oninput="updateStickerPreview()" /></label>
+                <span class="muted-sm">mm</span>
+              </div>
+            </div>
+
+            <!-- Dual Pair / Tear Line Bar -->
+            <div id="stk-pair-opts" class="stk-pair-opts" style="margin-bottom:0.85rem;">
+              <div class="flex-between" style="flex-wrap:wrap;gap:0.75rem;">
+                <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                  <strong style="font-size:0.78rem;color:var(--emerald);">SPLIT &amp; TEAR SETTINGS:</strong>
+                  <div class="input-wrap no-icon" style="min-width:250px;" id="stk-rider-copy-wrap">
+                    <select id="stk-rider-copy-mode" onchange="updateStickerPreview()">
+                      <option value="SAME">Rider / I-Card Half: Same Details as Vehicle Slip</option>
+                      <option value="COMPACT_ICARD">Rider / I-Card Half: Compact I-Card Copy</option>
+                    </select>
+                  </div>
+                  <label class="exp-field-chk"><input id="stk-tear-line" type="checkbox" checked onchange="updateStickerPreview()" /><span>Show Dotted Tear / Cut Line</span></label>
+                </div>
+                <span class="muted-sm">Physical roll stays 100 &times; 75 mm with center cut line.</span>
+              </div>
+            </div>
+
+            <!-- Row 2: Collapsible Printed Fields & QR Embedded Fields Accordions -->
+            <div class="stk-acc-stack" style="margin-bottom:0.85rem;">
+              <div class="stk-accordion-card">
+                <button type="button" class="stk-acc-trigger" onclick="toggleStkAccordion('stk-acc-printed', this)">
+                  <span class="stk-acc-left">
+                    <span class="stk-acc-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>
+                    <span>
+                      <strong>Printed Fields &amp; Format</strong>
+                      <small>Choose text, Aadhaar &amp; Vehicle No style on slip</small>
+                    </span>
+                  </span>
+                  <span class="stk-acc-right">
+                    <span class="stk-acc-badge" id="pf-count-badge">5 active</span>
+                    <svg class="stk-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </button>
+                <div id="stk-acc-printed" class="stk-acc-body hidden">
+                  <div class="exp-fields-grid" style="margin-bottom:0.65rem;">
+                    <label class="exp-field-chk"><input id="pf-header" type="checkbox" checked onchange="updateStickerPreview()" /><span>Header</span></label>
+                    <label class="exp-field-chk"><input id="pf-bike-id" type="checkbox" checked onchange="updateStickerPreview()" /><span>Vehicle ID</span></label>
+                    <label class="exp-field-chk"><input id="pf-veh" type="checkbox" checked onchange="updateStickerPreview()" /><span>Vehicle No</span></label>
+                    <label class="exp-field-chk"><input id="pf-rider" type="checkbox" checked onchange="updateStickerPreview()" /><span>Rider Name</span></label>
+                    <label class="exp-field-chk"><input id="pf-dept" type="checkbox" checked onchange="updateStickerPreview()" /><span>Dept / Firm</span></label>
+                    <label class="exp-field-chk"><input id="pf-cat" type="checkbox" onchange="updateStickerPreview()" /><span>Category</span></label>
+                    <label class="exp-field-chk"><input id="pf-mobile" type="checkbox" onchange="updateStickerPreview()" /><span>Mobile</span></label>
+                    <label class="exp-field-chk"><input id="pf-photo" type="checkbox" onchange="updateStickerPreview()" /><span>Rider Photo</span></label>
+                  </div>
+                  <div class="grid-3" style="gap:0.5rem;">
+                    <div class="field" style="margin:0;">
+                      <label for="stk-header-text">Header Text</label>
+                      <div class="input-wrap no-icon"><input id="stk-header-text" type="text" value="NCRVS • KANPUR DEPOT" oninput="updateStickerPreview()" /></div>
+                    </div>
+                    <div class="field" style="margin:0;">
+                      <label for="pf-aadhaar">Aadhaar on Slip</label>
+                      <div class="input-wrap no-icon">
+                        <select id="pf-aadhaar" onchange="updateStickerPreview()">
+                          <option value="HIDDEN">Hidden (OFF)</option>
+                          <option value="MASKED" selected>Masked (XXXX-XXXX-1234)</option>
+                          <option value="FULL">Full 12-Digit</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field" style="margin:0;">
+                      <label for="stk-veh-fmt">Vehicle No Format</label>
+                      <div class="input-wrap no-icon">
+                        <select id="stk-veh-fmt" onchange="updateStickerPreview()">
+                          <option value="COMPACT">Compact (UP78EY7114)</option>
+                          <option value="RTO_3">3-Part (UP78 EY 7114)</option>
+                          <option value="RTO_4">4-Part (UP 78 EY 7114)</option>
+                          <option value="DASH">Dash (UP78-EY-7114)</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stk-accordion-card">
+                <button type="button" class="stk-acc-trigger" onclick="toggleStkAccordion('stk-acc-qrfields', this)">
+                  <span class="stk-acc-left">
+                    <span class="stk-acc-ico emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+                    <span>
+                      <strong>QR Embedded Data Fields</strong>
+                      <small>Configure fields encoded inside QR (Rich Offline Text)</small>
+                    </span>
+                  </span>
+                  <span class="stk-acc-right">
+                    <span class="stk-acc-badge" id="qf-count-badge">4 active</span>
+                    <svg class="stk-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </button>
+                <div id="stk-acc-qrfields" class="stk-acc-body hidden">
+                  <div class="exp-fields-grid" style="margin-bottom:0.65rem;">
+                    <label class="exp-field-chk"><input id="qf-veh" type="checkbox" checked onchange="updateStickerPreview()" /><span>Vehicle No</span></label>
+                    <label class="exp-field-chk"><input id="qf-rider" type="checkbox" checked onchange="updateStickerPreview()" /><span>Rider Name</span></label>
+                    <label class="exp-field-chk"><input id="qf-cat" type="checkbox" checked onchange="updateStickerPreview()" /><span>Category</span></label>
+                    <label class="exp-field-chk"><input id="qf-dept" type="checkbox" checked onchange="updateStickerPreview()" /><span>Dept / Firm</span></label>
+                    <label class="exp-field-chk"><input id="qf-mobile" type="checkbox" onchange="updateStickerPreview()" /><span>Mobile</span></label>
+                  </div>
+                  <div class="field" style="margin:0;max-width:260px;">
+                    <label for="qf-aadhaar">Aadhaar Inside QR</label>
+                    <div class="input-wrap no-icon">
+                      <select id="qf-aadhaar" onchange="updateStickerPreview()">
+                        <option value="HIDDEN" selected>Hidden (OFF)</option>
+                        <option value="MASKED">Masked (XXXX-XXXX-1234)</option>
+                        <option value="FULL">Full 12-Digit</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stk-accordion-card stk-acc-span2">
+                <button type="button" class="stk-acc-trigger" onclick="toggleStkAccordion('stk-acc-digitalpass', this)">
+                  <span class="stk-acc-left">
+                    <span class="stk-acc-ico sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <span>
+                      <strong>Digital Pass Public View (On Normal QR Scan)</strong>
+                      <small>Admin chooses which details &amp; photos appear when anyone scans a Digital QR Pass</small>
+                    </span>
+                  </span>
+                  <span class="stk-acc-right">
+                    <span class="stk-acc-badge" id="dp-count-badge">9 active</span>
+                    <svg class="stk-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </button>
+                <div id="stk-acc-digitalpass" class="stk-acc-body hidden">
+                  <div class="exp-fields-grid" style="margin-bottom:0.65rem;">
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="rider_photo" checked onchange="updateDigitalPassCountBadge()" /><span>Rider Photo</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="vehicle_photo" checked onchange="updateDigitalPassCountBadge()" /><span>Vehicle Photo</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="full_name" checked onchange="updateDigitalPassCountBadge()" /><span>Rider Name</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="vehicle_no" checked onchange="updateDigitalPassCountBadge()" /><span>Vehicle No</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="vehicle_type" checked onchange="updateDigitalPassCountBadge()" /><span>Type &amp; Model</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="category" checked onchange="updateDigitalPassCountBadge()" /><span>Category</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="dept" checked onchange="updateDigitalPassCountBadge()" /><span>Dept / Firm</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="designation" onchange="updateDigitalPassCountBadge()" /><span>Designation</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="mobile" onchange="updateDigitalPassCountBadge()" /><span>Mobile No</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="dl_no" onchange="updateDigitalPassCountBadge()" /><span>DL No</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="pass_status" checked onchange="updateDigitalPassCountBadge()" /><span>Pass Status</span></label>
+                    <label class="exp-field-chk"><input type="checkbox" class="dp-field-cb" value="inside_status" checked onchange="updateDigitalPassCountBadge()" /><span>Inside / Outside</span></label>
+                  </div>
+                  <div class="flex-between" style="flex-wrap:wrap;gap:0.65rem;">
+                    <div class="field" style="margin:0;min-width:210px;">
+                      <label for="dp-url-mode">Digital QR URL Format</label>
+                      <div class="input-wrap no-icon">
+                        <select id="dp-url-mode" onchange="updateStickerPreview()">
+                          <option value="encrypted" selected>Encrypted Token URL (Default &amp; Secure)</option>
+                          <option value="plain">Plain Vehicle No URL (?pass=UP78...)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field" style="margin:0;min-width:210px;">
+                      <label for="dp-aadhaar">Aadhaar on Public QR Scan</label>
+                      <div class="input-wrap no-icon">
+                        <select id="dp-aadhaar" onchange="updateDigitalPassCountBadge()">
+                          <option value="HIDDEN" selected>Hidden (OFF)</option>
+                          <option value="MASKED">Masked (XXXX-XXXX-1234)</option>
+                          <option value="FULL">Full 12-Digit</option>
+                        </select>
+                      </div>
+                    </div>
+                    <button type="button" class="btn-secondary emerald" onclick="saveStickerPolicy()">Save Digital Pass &amp; Sticker Settings</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 3: Collapsible Style Customizer -->
+            <div class="stk-style-box">
+              <div class="flex-between" style="flex-wrap:wrap;gap:0.4rem;">
+                <button type="button" class="btn-ghost-sm" onclick="toggleStyleCustomizer()">
+                  <span id="style-cust-arrow">&#9654;</span> Customize Fonts, Sizes, Bold/Italic &amp; QR Style
+                </button>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                  <button type="button" class="btn-ghost-sm" onclick="applyStickerStylePreset('sharp')">Thermal Sharp</button>
+                  <button type="button" class="btn-ghost-sm" onclick="applyStickerStylePreset('bold')">Extra Bold</button>
+                  <button type="button" class="btn-ghost-sm" onclick="applyStickerStylePreset('serif')">Classic Serif</button>
+                  <button type="button" class="btn-ghost-sm" onclick="applyStickerStylePreset('mono')">Mono Tech</button>
+                </div>
+              </div>
+
+              <div id="style-customizer-body" class="hidden" style="margin-top:0.75rem;">
+                <div class="stk-target-pills" id="style-target-pills" style="margin-bottom:0.65rem;">
+                  <button type="button" class="role-pill active" data-st-target="header" onclick="selectStyleTarget('header')">Header</button>
+                  <button type="button" class="role-pill" data-st-target="qr" onclick="selectStyleTarget('qr')">QR Code</button>
+                  <button type="button" class="role-pill" data-st-target="bike_id" onclick="selectStyleTarget('bike_id')">Vehicle ID</button>
+                  <button type="button" class="role-pill" data-st-target="vehicle_no" onclick="selectStyleTarget('vehicle_no')">Vehicle No</button>
+                  <button type="button" class="role-pill" data-st-target="rider_name" onclick="selectStyleTarget('rider_name')">Rider Name</button>
+                  <button type="button" class="role-pill" data-st-target="details" onclick="selectStyleTarget('details')">Details</button>
+                </div>
+
+                <div id="st-text-controls" class="stk-el-controls">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.55rem;">
+                    <div class="input-wrap no-icon" style="min-width:190px;">
+                      <select id="st-el-font" onchange="patchActiveStyle({font:this.value})">
+                        <option value="Arial, Helvetica, sans-serif">Arial</option>
+                        <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                        <option value="Tahoma, sans-serif">Tahoma</option>
+                        <option value="Georgia, serif">Georgia (Serif)</option>
+                        <option value="Times New Roman, Times, serif">Times New Roman</option>
+                        <option value="'Courier New', Courier, monospace">Courier New (Mono)</option>
+                        <option value="Impact, 'Arial Black', sans-serif">Impact (Heavy)</option>
+                      </select>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.3rem;">
+                      <button type="button" class="btn-ghost-sm" onclick="stepActiveFontSize(-0.5)">-</button>
+                      <input id="st-el-size" type="number" step="0.5" min="5" max="28" value="9" style="width:54px;text-align:center;" oninput="patchActiveStyle({size_pt:Number(this.value||9)})" />
+                      <span class="muted-sm">pt</span>
+                      <button type="button" class="btn-ghost-sm" onclick="stepActiveFontSize(0.5)">+</button>
+                    </div>
+                    <button type="button" id="st-btn-bold" class="btn-ghost-sm" onclick="toggleActiveStyleBool('bold')"><strong>B</strong></button>
+                    <button type="button" id="st-btn-italic" class="btn-ghost-sm" onclick="toggleActiveStyleBool('italic')"><em>I</em></button>
+                    <button type="button" id="st-btn-upper" class="btn-ghost-sm" onclick="toggleActiveStyleBool('uppercase')">AA</button>
+                    <button type="button" id="st-btn-border" class="btn-ghost-sm" onclick="toggleActiveStyleBool('border')">Box/Line</button>
+                    <input id="st-el-color" type="color" value="#0f172a" onchange="patchActiveStyle({color:this.value})" title="Text Color" />
+                    <button type="button" class="btn-ghost-sm" onclick="resetActiveStyleElement()">Reset</button>
+                  </div>
+                </div>
+
+                <div id="st-qr-controls" class="stk-el-controls hidden">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;">
+                    <div style="display:flex;align-items:center;gap:0.3rem;">
+                      <button type="button" class="btn-ghost-sm" onclick="stepQrSize(-1)">-</button>
+                      <input id="st-qr-size" type="number" min="12" max="50" value="26" style="width:54px;text-align:center;" oninput="patchQrStyle({size_mm:Number(this.value||26)})" />
+                      <span class="muted-sm">mm</span>
+                      <button type="button" class="btn-ghost-sm" onclick="stepQrSize(1)">+</button>
+                    </div>
+                    <div class="input-wrap no-icon" style="min-width:190px;">
+                      <select id="st-qr-ec" onchange="patchQrStyle({ec:this.value})">
+                        <option value="L" selected>L (Sharpest / 7%)</option>
+                        <option value="M">M (Balanced / 15%)</option>
+                        <option value="Q">Q (High / 25%)</option>
+                        <option value="H">H (Max / 30%)</option>
+                      </select>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.4rem;">
+                      <span class="muted-sm">QR Ink:</span>
+                      <input id="st-qr-color" type="color" value="#000000" onchange="patchQrStyle({color:this.value})" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vehicle Selector Bar -->
+          <div class="glass-panel" style="padding:1rem 1.2rem;margin-bottom:1rem;">
+            <div class="flex-between" style="margin-bottom:0.7rem;flex-wrap:wrap;gap:0.65rem;">
+              <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+                <h3 style="margin:0;font-size:0.95rem;">Select Vehicles (<span id="stk-sel-count">0</span>)</h3>
+                <button type="button" class="btn-ghost-sm" onclick="selectAllStickers(true)">All</button>
+                <button type="button" class="btn-ghost-sm" onclick="selectAllStickers(false)">None</button>
+                <select id="stk-cat-filter" onchange="selectStickersByCategory(this.value)" style="padding:0.28rem 0.6rem;border-radius:8px;font-size:0.75rem;">
+                  <option value="">Pick Category...</option>
+                </select>
+                <div class="search-box" style="min-width:220px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input id="stk-search" type="text" placeholder="Filter vehicle, rider, firm..." oninput="renderStickerVehiclePicker()" />
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <select id="dl-scope" onchange="updateStickerPreview()" style="padding:0.35rem 0.6rem;border-radius:9px;font-size:0.75rem;">
+                  <option value="SLIP">Download: Full Slip / Pair</option>
+                  <option value="QR_ONLY">Download: QR Code Only</option>
+                </select>
+                <select id="dl-zip-fmt" style="padding:0.35rem 0.6rem;border-radius:9px;font-size:0.75rem;">
+                  <option value="png">PNG (300 DPI)</option>
+                  <option value="jpg">JPG (300 DPI)</option>
+                  <option value="pdf-single">PDF (1 Sticker / Page)</option>
+                </select>
+                <button type="button" class="btn-secondary amber" onclick="downloadBulkZip()">
+                  Download Bulk (<span id="dl-zip-count">0</span>)
+                </button>
+              </div>
+            </div>
+            <div id="stk-vehicle-list" class="stk-vehicle-pills-wrap"></div>
+          </div>
+            </div><!-- /.stk-left-col -->
+
+          <!-- STICKY Live WYSIWYG Preview (Always visible beside controls) -->
+          <div class="glass-panel stk-sticky-preview" style="padding:1.1rem 1.2rem;">
+            <div class="flex-between" style="margin-bottom:0.75rem;">
+              <div>
+                <h3 style="margin:0;">Live WYSIWYG Sticker Preview</h3>
+                <span class="muted-sm" id="stk-preview-meta">Select vehicles to preview stickers</span>
+              </div>
+            </div>
+            <div id="sticker-preview-host" class="stk-preview-stage"></div>
+          </div>
+          </div><!-- /.stk-workspace-split -->
+        </div>
+
+        <!-- PANE 2: A4 / A3 BIG SHEET GRID -->
+        <div id="stk-pane-sheet" class="stk-pane hidden">
+          <div class="sticker-studio-grid">
+            <div class="glass-panel" style="padding:1rem 1.1rem;">
+              <h3 style="margin-bottom:0.75rem;">UHD Vinyl / Digital Press Big Sheet</h3>
+              <div class="grid-2" style="gap:0.55rem;margin-bottom:0.65rem;">
+                <div class="field" style="margin:0;">
+                  <label for="sh-page-size">Paper / Vinyl Roll Size</label>
+                  <div class="input-wrap no-icon">
+                    <select id="sh-page-size" onchange="onSheetSizeChange()">
+                      <option value="A4" selected>A4 (210 &times; 297 mm)</option>
+                      <option value="A3">A3 (297 &times; 420 mm)</option>
+                      <option value="12x18">12 &times; 18 in (305 &times; 457 mm Press)</option>
+                      <option value="13x19">13 &times; 19 in (330 &times; 483 mm)</option>
+                      <option value="LETTER">Letter (216 &times; 279 mm)</option>
+                      <option value="CUSTOM">Custom Size (mm)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="sh-orient">Orientation</label>
+                  <div class="input-wrap no-icon">
+                    <select id="sh-orient" onchange="renderBigSheetPreview()">
+                      <option value="P" selected>Portrait</option>
+                      <option value="L">Landscape</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="sh-custom-dims" class="grid-2 hidden" style="gap:0.55rem;margin-bottom:0.65rem;">
+                <div class="field" style="margin:0;">
+                  <label for="sh-custom-w">Custom Page W (mm)</label>
+                  <div class="input-wrap no-icon"><input id="sh-custom-w" type="number" min="50" max="1500" value="305" oninput="renderBigSheetPreview()" /></div>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="sh-custom-h">Custom Page H (mm)</label>
+                  <div class="input-wrap no-icon"><input id="sh-custom-h" type="number" min="50" max="2000" value="457" oninput="renderBigSheetPreview()" /></div>
+                </div>
+              </div>
+
+              <div class="grid-3" style="gap:0.55rem;margin-bottom:0.65rem;">
+                <div class="field" style="margin:0;">
+                  <label for="sh-margin">Page Margin (mm)</label>
+                  <div class="input-wrap no-icon"><input id="sh-margin" type="number" min="0" max="50" step="0.5" value="6" oninput="renderBigSheetPreview()" /></div>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="sh-gap">Item Gap (mm)</label>
+                  <div class="input-wrap no-icon"><input id="sh-gap" type="number" min="0" max="40" step="0.5" value="3" oninput="renderBigSheetPreview()" /></div>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="sh-dpi">Export DPI (UHD)</label>
+                  <div class="input-wrap no-icon">
+                    <select id="sh-dpi">
+                      <option value="300" selected>300 DPI (Standard)</option>
+                      <option value="600">600 DPI (UHD Vinyl)</option>
+                      <option value="1200">1200 DPI (Ultra-HD)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2" style="gap:0.55rem;margin-bottom:0.75rem;">
+                <div class="field" style="margin:0;">
+                  <label for="sh-cols-ovr">Cols (0 = Auto)</label>
+                  <div class="input-wrap no-icon"><input id="sh-cols-ovr" type="number" min="0" max="50" value="0" oninput="renderBigSheetPreview()" /></div>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="sh-rows-ovr">Rows (0 = Auto)</label>
+                  <div class="input-wrap no-icon"><input id="sh-rows-ovr" type="number" min="0" max="50" value="0" oninput="renderBigSheetPreview()" /></div>
+                </div>
+              </div>
+
+              <div class="exp-fields-grid" style="margin-bottom:0.85rem;">
+                <label class="exp-field-chk"><input id="sh-cut-border" type="checkbox" checked onchange="renderBigSheetPreview()" /><span>Cut Lines</span></label>
+                <label class="exp-field-chk"><input id="sh-repeat-one" type="checkbox" onchange="renderBigSheetPreview()" /><span>Fill 1st Vehicle</span></label>
+                <label class="exp-field-chk"><input id="sh-group-cat" type="checkbox" checked onchange="renderBigSheetPreview()" /><span>Group by Category</span></label>
+                <label class="exp-field-chk"><input id="sh-cat-row-break" type="checkbox" onchange="renderBigSheetPreview()" /><span>New Row / Category</span></label>
+              </div>
+
+              <div id="sh-fit-info" class="pass-pill" style="display:block;margin-bottom:0.85rem;"></div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <button type="button" class="btn-secondary emerald" onclick="downloadSheetExport('pdf')">Download PDF</button>
+                <button type="button" class="btn-secondary amber" onclick="downloadSheetExport('png')">UHD PNG</button>
+                <button type="button" class="btn-ghost-sm" onclick="downloadSheetExport('jpg')">JPG</button>
+                <button type="button" class="btn-ghost-sm" onclick="downloadSheetExport('svg')">Vector SVG</button>
+                <button type="button" class="btn-primary sm-btn" onclick="printBigSheet()">Print Sheet</button>
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <h3 style="margin-bottom:0.75rem;">Sheet Layout Preview</h3>
+              <div id="sh-preview-host" class="stk-preview-stage"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 3: DEPOT GATE POSTERS -->
+        <div id="stk-pane-posters" class="stk-pane hidden">
+          <div class="sticker-studio-grid">
+            <div class="glass-panel" style="padding:1rem 1.1rem;">
+              <h3 style="margin-bottom:0.75rem;">Gate Notice &amp; QR Poster</h3>
+              <div class="field" style="margin-bottom:0.65rem;">
+                <label for="pos-title">Depot Heading</label>
+                <div class="input-wrap no-icon"><input id="pos-title" type="text" value="NORTH CENTRAL RAILWAY • COACHING DEPOT KANPUR" oninput="renderGatePosterPreview()" /></div>
+              </div>
+              <div class="field" style="margin-bottom:0.65rem;">
+                <label for="pos-sub">Poster Banner Title</label>
+                <div class="input-wrap no-icon"><input id="pos-sub" type="text" value="MANDATORY VEHICLE QR PASS &amp; SAFETY CHECKPOINT" oninput="renderGatePosterPreview()" /></div>
+              </div>
+              <div class="field" style="margin-bottom:0.65rem;">
+                <label for="pos-gate">Gate / Location Label</label>
+                <div class="input-wrap no-icon"><input id="pos-gate" type="text" value="MAIN ENTRY GATE • SCAN QR FOR SELF-REGISTRATION" oninput="renderGatePosterPreview()" /></div>
+              </div>
+              <div class="field" style="margin-bottom:0.85rem;">
+                <label for="pos-rules">Safety Instructions</label>
+                <div class="input-wrap no-icon"><textarea id="pos-rules" rows="4" oninput="renderGatePosterPreview()">1. Helmet &amp; Valid Driving Licence Mandatory.
+2. Display NCRVS QR Sticker on Front Mudguard / Windshield.
+3. Speed Limit Inside Depot: Max 15 km/h.
+4. Scan QR Below for Online Vehicle Pass Registration.</textarea></div>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" class="btn-secondary emerald" onclick="printGatePoster()">Print A4 Poster</button>
+                <button type="button" class="btn-secondary amber" onclick="downloadGatePosterPng()">Download PNG</button>
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <h3 style="margin-bottom:0.75rem;">A4 Poster Preview</h3>
+              <div id="poster-preview-host" class="stk-preview-stage"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CONTROL PANEL -->
+      <div id="tab-builder" class="dash-tab-pane hidden">
+        <div class="section-header">
+          <div>
+            <h2>Control Panel</h2>
+            <p>Structured administration for User Types, Registration Fields, and future Depot controls.</p>
+          </div>
+          <div class="cp-subtabs" role="tablist">
+            <button type="button" class="cp-tab active" data-cp="roles" onclick="switchControlPanelTab('roles')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              User Types
+            </button>
+            <button type="button" class="cp-tab" data-cp="fields" onclick="switchControlPanelTab('fields')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              Form Fields
+            </button>
+            <button type="button" class="cp-tab" data-cp="permissions" onclick="switchControlPanelTab('permissions')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              Permissions
+            </button>
+            <button type="button" class="cp-tab" data-cp="selfreg" onclick="switchControlPanelTab('selfreg')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+              Self-Registration
+            </button>
+            <button type="button" class="cp-tab" data-cp="firms" onclick="switchControlPanelTab('firms')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+              Firms &amp; Contractors
+            </button>
+            <button type="button" class="cp-tab" data-cp="export" onclick="switchControlPanelTab('export')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- Control Panel Sub-Tab 1: User Types -->
+        <div id="cp-pane-roles" class="cp-pane">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Manage User Types</h3>
+                <p class="muted-sm">Create, edit, or delete User Types (Guard, Rider, Supervisor, etc.).</p>
+              </div>
+              <button type="button" class="btn-secondary" onclick="openRoleModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Create User Type
+              </button>
+            </div>
+            <div id="builder-roles-grid" class="cp-roles-grid"></div>
+          </div>
+        </div>
+
+        <!-- Control Panel Sub-Tab 2: Form Fields -->
+        <div id="cp-pane-fields" class="cp-pane hidden">
+          <div class="builder-layout">
+            <div class="glass-panel">
+              <div class="panel-head">
+                <h3>Select User Type</h3>
+                <span class="muted-sm">Choose role to edit fields</span>
+              </div>
+              <div id="builder-roles-list" class="builder-roles-list"></div>
+            </div>
+
+            <div class="glass-panel">
+              <div class="panel-head">
+                <div>
+                  <h3 id="builder-role-title">Fields Configuration</h3>
+                  <p id="builder-role-sub" class="muted-sm">Use arrows to set which field appears first or later.</p>
+                </div>
+                <button type="button" class="btn-secondary emerald" onclick="openFieldModal()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add Field
+                </button>
+              </div>
+              <div id="builder-fields-list" class="builder-fields-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Control Panel Sub-Tab 3: Role Permissions -->
+        <div id="cp-pane-permissions" class="cp-pane hidden">
+          <div class="builder-layout">
+            <div class="glass-panel">
+              <div class="panel-head">
+                <h3>Select User Type</h3>
+                <span class="muted-sm">Set default permissions per role</span>
+              </div>
+              <div id="perm-roles-list" class="builder-roles-list"></div>
+            </div>
+
+            <div class="glass-panel">
+              <div class="panel-head">
+                <div>
+                  <h3 id="perm-role-title">Role Permissions</h3>
+                  <p class="muted-sm">Control what this User Type (e.g. Promoted Admin / Guard) can access.</p>
+                </div>
+                <button type="button" class="btn-primary sm-btn" onclick="saveRolePermissions()">Save Role Permissions</button>
+              </div>
+              <div id="perm-role-grid" class="perm-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Control Panel Sub-Tab 4: Self-Registration Control -->
+        <div id="cp-pane-selfreg" class="cp-pane hidden">
+          <div class="glass-panel" style="max-width:780px;">
+            <div class="panel-head">
+              <div>
+                <h3>Public Self-Registration Control</h3>
+                <p class="muted-sm">Control visibility, headings, Supervisor selector, and every field of the public Sign Up form.</p>
+              </div>
+              <button type="button" class="btn-secondary emerald" onclick="openSelfRegFieldBuilder()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                Customize Self-Reg Fields
+              </button>
+            </div>
+
+            <form onsubmit="handleSaveSelfRegSettings(event)" class="space-y-4">
+              <div class="perm-grid" style="margin-bottom:1rem;">
+                <label class="perm-item">
+                  <div>
+                    <strong>Enable Public Self-Registration</strong>
+                    <span>Allow new users to submit requests from Login page</span>
+                  </div>
+                  <input type="checkbox" id="cp-sr-enabled" class="perm-switch" checked />
+                </label>
+                <label class="perm-item">
+                  <div>
+                    <strong>Show Supervisor / In-Charge</strong>
+                    <span>Display Supervisor dropdown on Self-Registration form</span>
+                  </div>
+                  <input type="checkbox" id="cp-sr-supervisor" class="perm-switch" checked />
+                </label>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cp-sr-title">Form Heading</label>
+                  <div class="input-wrap no-icon">
+                    <input id="cp-sr-title" type="text" placeholder="Register Vehicle" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="cp-sr-subtitle">Form Subtitle</label>
+                  <div class="input-wrap no-icon">
+                    <input id="cp-sr-subtitle" type="text" placeholder="Submit your vehicle &amp; staff details..." />
+                  </div>
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom:1rem;">
+                <label for="cp-sr-admin-mode">Super Admin in Approver List</label>
+                <div class="input-wrap no-icon">
+                  <select id="cp-sr-admin-mode">
+                    <option value="none">Hide (Do not show Super Admin in Approver list)</option>
+                    <option value="top">Show at Top of Approver list</option>
+                    <option value="bottom">Show at Bottom of Approver list</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="modal-actions" style="justify-content:flex-start;">
+                <button type="submit" class="btn-primary sm-btn">Save Self-Registration Settings</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Control Panel Sub-Tab 5: Firms & Contractors -->
+        <div id="cp-pane-firms" class="cp-pane hidden">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Contractor Firms Master List</h3>
+                <p class="muted-sm">Add Contractor Firms here. They appear automatically in Firm dropdowns and link to Firm Seniors.</p>
+              </div>
+              <button type="button" class="btn-secondary" onclick="openFirmModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Contractor Firm
+              </button>
+            </div>
+            <div id="firms-grid" class="cp-roles-grid"></div>
+          </div>
+        </div>
+
+        <!-- Control Panel Sub-Tab 6: Export Settings -->
+        <div id="cp-pane-export" class="cp-pane hidden">
+          <div class="glass-panel" style="max-width:760px;">
+            <div class="panel-head">
+              <div>
+                <h3>Excel Report &amp; Filename Settings</h3>
+                <p class="muted-sm">Control exporter name, date/time header, and filename structure for all .xlsx exports.</p>
+              </div>
+            </div>
+            <form onsubmit="handleSaveExportSettings(event)" class="space-y-4">
+              <div class="perm-grid" style="margin-bottom:1rem;">
+                <label class="perm-item">
+                  <div>
+                    <strong>Include Exporter Name &amp; Role</strong>
+                    <span>Show "Exported By" banner inside Excel sheet</span>
+                  </div>
+                  <input type="checkbox" id="cp-exp-user" class="perm-switch" checked />
+                </label>
+                <label class="perm-item">
+                  <div>
+                    <strong>Include Export Date &amp; Time</strong>
+                    <span>Show exact export timestamp in Excel header</span>
+                  </div>
+                  <input type="checkbox" id="cp-exp-dt" class="perm-switch" checked />
+                </label>
+              </div>
+              <div class="field">
+                <label for="cp-exp-aadhaar">Aadhaar Number Export Format</label>
+                <div class="input-wrap no-icon">
+                  <select id="cp-exp-aadhaar">
+                    <option value="masked">Masked (XXXX-XXXX-1234) &mdash; Recommended</option>
+                    <option value="full">Full 12-Digit (123456789012)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="flex-between" style="margin-bottom:0.45rem;">
+                  <label style="margin:0;">Select Columns / Fields to Export in Excel</label>
+                  <div style="display:flex;gap:0.4rem;">
+                    <button type="button" class="btn-ghost-sm" onclick="toggleAllExportFields(true)">Select All</button>
+                    <button type="button" class="btn-ghost-sm" onclick="toggleAllExportFields(false)">Clear All</button>
+                  </div>
+                </div>
+                <div id="cp-exp-fields-grid" class="exp-fields-grid"></div>
+              </div>
+
+              <div class="field">
+                <label for="cp-exp-tpl">Excel Filename Structure</label>
+                <div class="input-wrap no-icon">
+                  <input id="cp-exp-tpl" type="text" value="NCRVS_{report}_{date}_{time}" oninput="updateExportPreview()" placeholder="NCRVS_{report}_{date}_{time}" />
+                </div>
+                <p class="muted-sm" style="margin-top:0.4rem;">
+                  Tokens: <code class="mono">{report}</code>, <code class="mono">{date}</code>, <code class="mono">{time}</code>, <code class="mono">{user}</code> &bull; Preview: <strong id="cp-exp-preview" class="mono" style="color:var(--emerald);">NCRVS_GateLogs_08-12-2026_02-05-30.xlsx</strong>
+                </p>
+              </div>
+              <div class="modal-actions" style="justify-content:flex-start;">
+                <button type="submit" class="btn-primary sm-btn">Save Export Settings</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: CREATE / EDIT USER TYPE ==================== -->
+  <div id="role-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="role-modal-title">Create New User Type</h3>
+        <button type="button" class="btn-close" onclick="closeRoleModal()">&times;</button>
+      </div>
+      <form onsubmit="handleSaveRole(event)">
+        <input type="hidden" id="role-edit-key" value="" />
+        <div class="field">
+          <label for="role-name-input">User Type Name *</label>
+          <div class="input-wrap no-icon">
+            <input id="role-name-input" type="text" placeholder="e.g. Contractor, Inspector, Driver" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="role-desc-input">Description</label>
+          <div class="input-wrap no-icon">
+            <input id="role-desc-input" type="text" placeholder="Short description of this user type" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost-sm" onclick="closeRoleModal()">Cancel</button>
+          <button type="submit" class="btn-primary sm-btn">Save User Type</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE / EDIT FIELD ==================== -->
+  <div id="field-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="field-modal-title">Add Registration Field</h3>
+        <button type="button" class="btn-close" onclick="closeFieldModal()">&times;</button>
+      </div>
+      <form onsubmit="handleSaveField(event)">
+        <input type="hidden" id="field-edit-id" value="" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="field-label-input">Field Label *</label>
+            <div class="input-wrap no-icon">
+              <input id="field-label-input" type="text" placeholder="e.g. Blood Group / Gate Pass No" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="field-type-input">Field Type *</label>
+            <div class="input-wrap no-icon">
+              <select id="field-type-input" onchange="toggleOptionsInput()">
+                <option value="text">Text</option>
+                <option value="tel">Mobile / Phone</option>
+                <option value="aadhaar">Aadhaar (12-Digit)</option>
+                <option value="vehicle_no">Vehicle Number (No Space)</option>
+                <option value="select">Dropdown (Manual Options)</option>
+                <option value="firm_select">Contractor Firms Dropdown</option>
+                <option value="approver">Auto-Filtered Approver / Senior</option>
+                <option value="number">Number</option>
+                <option value="date">Date</option>
+                <option value="photo">Photo (Camera + Browse)</option>
+                <option value="password">Password</option>
+                <option value="textarea">Long Text / Address</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="field-placeholder-input">Placeholder Hint</label>
+          <div class="input-wrap no-icon">
+            <input id="field-placeholder-input" type="text" placeholder="e.g. Enter value..." />
+          </div>
+        </div>
+
+        <div id="field-options-wrap" class="field hidden">
+          <label for="field-options-input">Dropdown Options (comma separated)</label>
+          <div class="input-wrap no-icon">
+            <input id="field-options-input" type="text" placeholder="Option 1, Option 2, Option 3, Other" />
+          </div>
+        </div>
+
+        <!-- Conditional Rules Builder -->
+        <div class="cond-box">
+          <div class="cond-head">
+            <div>
+              <strong>Conditional Logic (Optional)</strong>
+              <span>Change this field's dropdown/textbox/visibility based on another field</span>
+            </div>
+            <button type="button" class="btn-ghost-sm" onclick="addConditionRuleRow()">+ Add Rule</button>
+          </div>
+          <div class="field" style="margin-bottom:0.65rem;">
+            <label for="field-depends-on">Depends on Field</label>
+            <div class="input-wrap no-icon">
+              <select id="field-depends-on">
+                <option value="">None (Always use default type above)</option>
+              </select>
+            </div>
+          </div>
+          <div id="cond-rules-list" class="cond-rules-list"></div>
+        </div>
+
+        <div class="form-meta">
+          <label class="checkbox-wrap">
+            <input id="field-required-input" type="checkbox" />
+            <span>Required Field</span>
+          </label>
+          <label class="checkbox-wrap">
+            <input id="field-enabled-input" type="checkbox" checked />
+            <span>Visible on Form</span>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost-sm" onclick="closeFieldModal()">Cancel</button>
+          <button type="submit" class="btn-primary emerald sm-btn">Save Field</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LIVE CAMERA CAPTURE WITH FLASH ==================== -->
+  <div id="camera-modal" class="modal-backdrop hidden">
+    <div class="modal-card camera-modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="cam-modal-title">Capture Photo</h3>
+          <span class="muted-sm">Align subject clearly inside the frame</span>
+        </div>
+        <button type="button" class="btn-close" onclick="closeCameraModal()">&times;</button>
+      </div>
+
+      <div class="camera-stage">
+        <video id="cam-video" autoplay playsinline muted></video>
+        <canvas id="cam-canvas" class="hidden"></canvas>
+        <div id="cam-screen-light" class="cam-screen-light hidden"></div>
+        <div class="cam-frame-guide"></div>
+        <div id="cam-flash-pill" class="cam-flash-pill hidden">FLASH ON</div>
+      </div>
+
+      <div class="camera-controls">
+        <button type="button" id="cam-flash-btn" class="cam-ctrl-btn" onclick="toggleCameraFlash()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="cam-flash-lbl">Flash Off</span>
+        </button>
+
+        <button type="button" class="cam-shutter-btn" onclick="captureCameraPhoto()" aria-label="Capture Photo">
+          <span class="shutter-inner"></span>
+        </button>
+
+        <button type="button" class="cam-ctrl-btn" onclick="switchCameraFacing()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Flip Cam</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DIGITAL QR GATE PASS CARD ==================== -->
+  <div id="qr-pass-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQrPassModal()">
+    <div class="modal-card qr-pass-modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Digital QR Gate Pass</h3>
+          <span class="muted-sm">North Central Railway &bull; Coaching Depot Kanpur</span>
+        </div>
+        <button type="button" class="btn-close" onclick="closeQrPassModal()">&times;</button>
+      </div>
+
+      <div id="qr-pass-card-capture" class="qr-pass-card">
+        <div class="qr-pass-header">
+          <div>
+            <div class="qr-pass-org">NCRVS &bull; KANPUR DEPOT</div>
+            <div class="qr-pass-sub">OFFICIAL VEHICLE GATE PASS</div>
+          </div>
+          <span class="u-role-tag rider" id="qr-pass-status">ACTIVE</span>
+        </div>
+        <div class="qr-pass-body">
+          <div class="qr-pass-info">
+            <div class="qr-pass-avatar" id="qr-pass-avatar">R</div>
+            <h4 id="qr-pass-name">Rider Name</h4>
+            <div class="muted-sm mono" id="qr-pass-meta">@user &bull; RIDER</div>
+            <div class="qr-pass-veh mono" id="qr-pass-veh">UP78AB1234</div>
+            <div class="muted-sm" id="qr-pass-dept">Department / Firm</div>
+          </div>
+          <div class="qr-code-box">
+            <div id="qr-code-canvas"></div>
+            <span class="mono qr-code-caption" id="qr-code-caption">NCRVS:VEH:...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost-sm" onclick="window.print()">Print Pass</button>
+        <button type="button" class="btn-secondary emerald" onclick="downloadQrPassPng()">Download PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PHOTO PREVIEW LIGHTBOX ==================== -->
+  <div id="photo-lightbox-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closePhotoLightbox()">
+    <div class="modal-card photo-lightbox-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="photo-lightbox-title">Photo Preview</h3>
+          <span class="muted-sm">Attached verification image</span>
+        </div>
+        <button type="button" class="btn-close" onclick="closePhotoLightbox()">&times;</button>
+      </div>
+      <div class="photo-lightbox-body">
+        <img id="photo-lightbox-img" src="" alt="Photo Preview" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PROMOTE / ASSIGN USER ROLE ==================== -->
+  <div id="promote-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Promote / Update Role</h3>
+          <span class="muted-sm" id="promote-user-lbl">User</span>
+        </div>
+        <button type="button" class="btn-close" onclick="closePromoteModal()">&times;</button>
+      </div>
+      <form onsubmit="handlePromoteUser(event)">
+        <input type="hidden" id="promote-user-id" value="" />
+        <div class="field">
+          <label for="promote-role-select">Assign User Type / Role *</label>
+          <div class="input-wrap no-icon">
+            <select id="promote-role-select" required></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="promote-designation">Designation (e.g. SSE / OS / Ch.OS)</label>
+            <div class="input-wrap no-icon">
+              <input id="promote-designation" type="text" placeholder="e.g. SSE / Section In-Charge" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="promote-department">Section / Department</label>
+            <div class="input-wrap no-icon">
+              <input id="promote-department" type="text" placeholder="e.g. C&amp;W / Electrical" />
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="promote-firm-select">Assigned Contractor Firm (Optional &mdash; for Verification Authority)</label>
+          <div class="input-wrap no-icon">
+            <select id="promote-firm-select">
+              <option value="">None (No Firm Linked)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost-sm" onclick="closePromoteModal()">Cancel</button>
+          <button type="submit" class="btn-primary sm-btn">Save Role &amp; Promote</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD EXTRA VEHICLE TO USER ==================== -->
+  <div id="vehicle-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Add Another Vehicle</h3>
+          <span class="muted-sm" id="veh-modal-user-lbl">Attach bike/car to this user</span>
+        </div>
+        <button type="button" class="btn-close" onclick="closeVehicleModal()">&times;</button>
+      </div>
+      <form onsubmit="handleAddExtraVehicle(event)">
+        <input type="hidden" id="veh-modal-user-id" value="" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="extra-veh-no">Vehicle Number (No Space) *</label>
+            <div class="input-wrap no-icon">
+              <input id="extra-veh-no" class="mono uppercase" type="text" placeholder="UP78CD5678" oninput="this.value=this.value.replace(/\s+/g,'').toUpperCase()" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="extra-veh-type">Vehicle Type *</label>
+            <div class="input-wrap no-icon">
+              <select id="extra-veh-type">
+                <option value="2W">2-Wheeler (Bike / Scooter)</option>
+                <option value="4W">4-Wheeler (Car / Jeep)</option>
+                <option value="COMMERCIAL">Commercial / Utility</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="extra-veh-model">Model / Make (Optional)</label>
+            <div class="input-wrap no-icon">
+              <input id="extra-veh-model" type="text" placeholder="e.g. Swift / Splendor" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="extra-veh-dl">Driving License No.</label>
+            <div class="input-wrap no-icon">
+              <input id="extra-veh-dl" type="text" placeholder="Optional DL No." />
+            </div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:0.75rem;">
+          <label>Vehicle Photo (Camera / Browse)</label>
+          <div class="photo-field-card" id="extra-veh-photo_card">
+            <input id="extra-veh-photo" type="hidden" />
+            <input id="extra-veh-photo_file" type="file" accept="image/*" class="hidden" onchange="handlePhotoFileSelect(this, 'extra-veh-photo')" />
+            <div class="photo-thumb" id="extra-veh-photo_thumb">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <div class="photo-actions">
+              <button type="button" class="btn-photo cam" onclick="openCameraModal('extra-veh-photo', 'Vehicle Photo')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                Camera
+              </button>
+              <button type="button" class="btn-photo browse" onclick="document.getElementById('extra-veh-photo_file').click()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Browse
+              </button>
+              <button type="button" class="btn-photo clear hidden" id="extra-veh-photo_clear" onclick="clearPhotoField('extra-veh-photo')">Clear</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost-sm" onclick="closeVehicleModal()">Cancel</button>
+          <button type="submit" class="btn-primary emerald sm-btn">Add Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT USER & PASSWORD ==================== -->
+  <div id="edit-user-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Edit User &amp; Password</h3>
+          <span class="muted-sm" id="edit-user-lbl">Super Admin Full Control</span>
+        </div>
+        <button type="button" class="btn-close" onclick="closeEditUserModal()">&times;</button>
+      </div>
+      <form onsubmit="handleSaveEditUser(event)">
+        <input type="hidden" id="edit-user-id" value="" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="edit-user-name">Full Name</label>
+            <div class="input-wrap no-icon">
+              <input id="edit-user-name" type="text" placeholder="Full Name" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="edit-user-mobile">Mobile Number</label>
+            <div class="input-wrap no-icon">
+              <input id="edit-user-mobile" type="tel" maxlength="10" placeholder="10-digit mobile" />
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="edit-user-desig">Designation</label>
+            <div class="input-wrap no-icon">
+              <input id="edit-user-desig" type="text" placeholder="Designation" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="edit-user-dept">Section / Department</label>
+            <div class="input-wrap no-icon">
+              <input id="edit-user-dept" type="text" placeholder="Department" />
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="edit-user-firm">Assigned Contractor Firm (Optional &mdash; for Verification Authority)</label>
+          <div class="input-wrap no-icon">
+            <select id="edit-user-firm">
+              <option value="">None (No Firm Linked)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="edit-user-username">Username</label>
+            <div class="input-wrap no-icon">
+              <input id="edit-user-username" type="text" placeholder="Username" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="edit-user-pass">Password (Leave blank to keep current)</label>
+            <div class="input-wrap no-icon">
+              <input id="edit-user-pass" type="text" placeholder="Enter new password" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions" style="justify-content: space-between;">
+          <button type="button" id="edit-user-delete-btn" class="btn-secondary" style="background:rgba(244,63,94,0.14);border-color:rgba(244,63,94,0.35);color:#fda4af;" onclick="deleteUserFromModal()">Delete User</button>
+          <div style="display:flex;gap:0.6rem;">
+            <button type="button" class="btn-ghost-sm" onclick="closeEditUserModal()">Cancel</button>
+            <button type="submit" class="btn-primary sm-btn">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: USER PERMISSIONS OVERRIDE ==================== -->
+  <div id="user-perms-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:640px;">
+      <div class="modal-head">
+        <div>
+          <h3>Assign User Permissions</h3>
+          <span class="muted-sm" id="uperm-user-lbl">Customize permissions for this user</span>
+        </div>
+        <button type="button" class="btn-close" onclick="closeUserPermsModal()">&times;</button>
+      </div>
+      <form onsubmit="handleSaveUserPerms(event)">
+        <input type="hidden" id="uperm-user-id" value="" />
+        <div id="uperm-grid" class="perm-grid" style="max-height:55vh;overflow-y:auto;padding-right:4px;"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost-sm" onclick="closeUserPermsModal()">Cancel</button>
+          <button type="submit" class="btn-primary sm-btn">Save User Permissions</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE / EDIT CONTRACTOR FIRM ==================== -->
+  <div id="firm-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="firm-modal-title">Add Contractor Firm</h3>
+        <button type="button" class="btn-close" onclick="closeFirmModal()">&times;</button>
+      </div>
+      <form onsubmit="handleSaveFirm(event)">
+        <input type="hidden" id="firm-edit-id" value="" />
+        <div class="field">
+          <label for="firm-name-input">Firm / Contractor Name *</label>
+          <div class="input-wrap no-icon">
+            <input id="firm-name-input" type="text" placeholder="e.g. Kanpur Rail Infra Services" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="firm-section-input">Railway Section</label>
+            <div class="input-wrap no-icon">
+              <input id="firm-section-input" type="text" placeholder="e.g. C&amp;W / Electrical" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="firm-contract-input">Contract / LOA No.</label>
+            <div class="input-wrap no-icon">
+              <input id="firm-contract-input" type="text" placeholder="e.g. NCR/CNB/2026/01" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost-sm" onclick="closeFirmModal()">Cancel</button>
+          <button type="submit" class="btn-primary sm-btn">Save Firm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FORCE PASSWORD CHANGE ON FIRST LOGIN ==================== -->
+  <div id="force-pass-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <div>
+          <h3>Set Your New Password</h3>
+          <span class="muted-sm">You signed in with a default password. Please set a personal password to continue.</span>
+        </div>
+      </div>
+      <form onsubmit="handleForceChangePassword(event)">
+        <div class="field">
+          <label for="fp-new-pass">New Password (min 4 characters) *</label>
+          <div class="input-wrap no-icon">
+            <input id="fp-new-pass" type="password" minlength="4" placeholder="Enter new password" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fp-confirm-pass">Confirm New Password *</label>
+          <div class="input-wrap no-icon">
+            <input id="fp-confirm-pass" type="password" minlength="4" placeholder="Re-enter new password" required />
+          </div>
+        </div>
+        <div id="fp-error" class="alert-error hidden"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary sm-btn">Update Password &amp; Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== IN-APP CONFIRM / INPUT DIALOG ==================== -->
+  <div id="inapp-dialog-modal" class="modal-backdrop hidden" onclick="if(event.target===this) resolveInAppDialog(null)">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="inapp-dlg-title">Confirm Action</h3>
+          <span class="muted-sm" id="inapp-dlg-sub">NCRVS In-App Confirmation</span>
+        </div>
+        <button type="button" class="btn-close" onclick="resolveInAppDialog(null)">&times;</button>
+      </div>
+      <p id="inapp-dlg-msg" style="font-size:0.9rem;color:var(--text-soft);margin-bottom:0.85rem;line-height:1.5;"></p>
+      <div id="inapp-dlg-input-wrap" class="field hidden" style="margin-bottom:0.95rem;">
+        <div class="input-wrap no-icon">
+          <input id="inapp-dlg-input" type="text" placeholder="Optional remarks..." />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost-sm" onclick="resolveInAppDialog(null)">Cancel</button>
+        <button type="button" id="inapp-dlg-ok-btn" class="btn-primary sm-btn" onclick="submitInAppDialog()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HIDDEN PRINT AREA FOR EXACT-MM STICKERS ==================== -->
+  <div id="print-area" aria-hidden="true"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
