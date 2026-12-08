@@ -4953,3 +4953,18 @@ html, body {
   }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* QR print workspace */
+.studio-demo { width: min(1480px, 100%); margin: auto; padding: clamp(12px, 2.5vw, 36px); position: relative; }
+#tab-stickers .section-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+#tab-stickers .section-header p { color: var(--text-muted); margin-top: .35rem; }
+#tab-stickers .stk-dim-row { grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); align-items: end; }
+#tab-stickers .sheet-pager { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.sheet-pager output { font-variant-numeric: tabular-nums; }
+.sheet-pager button:disabled { opacity: .4; }
+#tab-stickers .stk-preview-stage { overflow: auto; }
+#tab-stickers .glass-panel, #tab-stickers .stk-left-col { min-width: 0; }
+@media(max-width: 640px) {
+  #tab-stickers .section-header .cp-subtabs { width: 100%; display: flex; flex-wrap: wrap; }
+  #tab-stickers .grid-3 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
